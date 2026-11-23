@@ -1380,6 +1380,9 @@ class ProductionService
                 ['downtime_seconds' => $totalDowntime]
             );
 
+            // Sync actual downtime to PPC ProductionPlan
+            $this->syncPlan($downtime->job_master_id);
+
             $this->signalDashboard($downtime->job_master_id);
 
             return $downtime;
@@ -1406,6 +1409,9 @@ class ProductionService
             DailyProduction::where('job_master_id', $jobId)
                 ->whereDate('work_date', $workDate)
                 ->update(['downtime_seconds' => $totalDowntime]);
+
+            // Sync actual downtime to PPC ProductionPlan
+            $this->syncPlan($jobId);
 
             $this->signalDashboard($jobId);
 
@@ -1823,6 +1829,29 @@ class ProductionService
             $updateData['ok'] = (float) ($ok ?? 0);
             $updateData['repair'] = (float) ($repair ?? 0);
             $updateData['reject'] = (float) ($reject ?? 0);
+
+            // Synchronize actual downtime minutes from Downtime table
+            $siblingJobIds = $this->getSiblingJobMasters($jobId)->pluck('id')->push($jobId)->unique()->values()->all();
+            $downtimes = \App\Models\Downtime::whereIn('job_master_id', $siblingJobIds)->get();
+            $now = \Carbon\Carbon::now();
+            $actualDtSecs = 0;
+            foreach ($downtimes as $dt) {
+                $type = strtoupper($dt->jenis_downtime ?? '');
+                if (\App\Services\ProductionMetricsService::isExcludedDowntimeType($type)) {
+                    continue;
+                }
+                if (!empty($dt->duration_seconds)) {
+                    $actualDtSecs += (float) $dt->duration_seconds;
+                } elseif ($dt->finish_time) {
+                    $actualDtSecs += (float) abs(\Carbon\Carbon::parse($dt->finish_time)->diffInSeconds(\Carbon\Carbon::parse($dt->start_time)));
+                } elseif ($dt->start_time) {
+                    $actualDtSecs += (float) abs($now->diffInSeconds(\Carbon\Carbon::parse($dt->start_time)));
+                }
+            }
+            $actualDtMinutes = round($actualDtSecs / 60.0);
+            if ($actualDtMinutes > 0) {
+                $updateData['dt_menit'] = $actualDtMinutes;
+            }
 
             // Reset ke pending berarti item belum benar-benar dikerjakan.
             // Jangan pertahankan act_start/act_finish lama agar tidak tampak selesai di PPC/Line.

@@ -222,6 +222,55 @@ class ProductionPlanController extends Controller
             })
             ->get();
 
+        // Dynamically populate actual downtime minutes from Downtime table so PPC reflects leader's abnormality entries
+        $allJobPlanIds = $allPlans->pluck('id')->all();
+        if (!empty($allJobPlanIds)) {
+            $matchingJobMasters = \App\Models\JobMaster::where(function ($q) use ($allJobPlanIds) {
+                foreach ($allJobPlanIds as $pid) {
+                    $q->orWhere('job_number', 'LIKE', "%-{$pid}");
+                }
+            })->with('downtimes')->get();
+
+            $now = \Carbon\Carbon::now();
+            $planActualDt = [];
+
+            foreach ($matchingJobMasters as $jm) {
+                $pid = $jm->extractPlanId();
+                if (!$pid) continue;
+
+                $dtSecs = 0;
+                foreach ($jm->downtimes as $dt) {
+                    $type = strtoupper($dt->jenis_downtime ?? '');
+                    if (\App\Services\ProductionMetricsService::isExcludedDowntimeType($type)) {
+                        continue;
+                    }
+                    if (!empty($dt->duration_seconds)) {
+                        $dtSecs += (float) $dt->duration_seconds;
+                    } elseif ($dt->finish_time) {
+                        $dtSecs += (float) abs(\Carbon\Carbon::parse($dt->finish_time)->diffInSeconds(\Carbon\Carbon::parse($dt->start_time)));
+                    } elseif ($dt->start_time) {
+                        $dtSecs += (float) abs($now->diffInSeconds(\Carbon\Carbon::parse($dt->start_time)));
+                    }
+                }
+
+                if ($dtSecs > 0) {
+                    $planActualDt[$pid] = ($planActualDt[$pid] ?? 0) + round($dtSecs / 60.0);
+                }
+            }
+
+            foreach ($allPlans as $planRow) {
+                if (isset($planActualDt[$planRow->id]) && $planActualDt[$planRow->id] > 0) {
+                    $planRow->dt_menit = $planActualDt[$planRow->id];
+                }
+            }
+
+            foreach ($plans as $dispPlan) {
+                if (isset($planActualDt[$dispPlan->id]) && $planActualDt[$dispPlan->id] > 0) {
+                    $dispPlan->dt_menit = $planActualDt[$dispPlan->id];
+                }
+            }
+        }
+
         // =====================================
         // TOTAL FINISH ROW (from filtered line & shift data, so sums are accurate)
         // =====================================
@@ -273,6 +322,7 @@ class ProductionPlanController extends Controller
             $totalFinishRow->ok = (float) $jobPlans->sum('ok');
             $totalFinishRow->repair = (float) $jobPlans->sum('repair');
             $totalFinishRow->reject = (float) $jobPlans->sum('reject');
+            $totalFinishRow->dt_menit = (float) $jobPlans->sum('dt_menit');
         }
 
         // Card summaries from all data
