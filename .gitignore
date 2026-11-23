@@ -21,3 +21,20 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Archives & Large Backup Zips
+*.zip
+
+# Local Editor, Scratch & Subprojects
+/.opencode
+/referensiQA
+/referensi
+/formatreport
+/IPPI-PPLC
+
+# Static Test Snapshots & Stale Docs
+/exact_shift_pagi_all_lines.json
+/DASHBOARD_SUPERVISOR.md
+/REVISIONS.md
+/TEST_CLEANUP_AUDIT.md
+
