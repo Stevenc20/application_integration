@@ -90,15 +90,37 @@
     </div>
 
     {{-- Filter Bar --}}
-    <form method="GET" action="{{ route('master.karyawan') }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4 flex flex-col md:flex-row gap-3 items-end">
-        <div class="flex-1 w-full">
+    <style>
+        .karyawan-filter-bar {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.875rem;
+            align-items: end;
+        }
+        @media (min-width: 768px) {
+            .karyawan-filter-bar {
+                grid-template-columns: minmax(260px, 1.8fr) 185px 205px auto;
+                gap: 1rem;
+            }
+        }
+    </style>
+    <form method="GET" action="{{ route('master.karyawan') }}" class="karyawan-filter-bar bg-white rounded-2xl border border-slate-200 shadow-sm px-5 py-4">
+        <div class="min-w-0">
             <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Cari Karyawan</label>
-            <input type="text" name="search" value="{{ request('search') }}" placeholder="Nama, NRP, Email, atau Departemen..."
-                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
+            <div class="relative">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </span>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama karyawan, NRP, email, atau departemen..."
+                    style="padding-left: 2.4rem;"
+                    class="w-full pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
+            </div>
         </div>
-        <div class="w-full md:w-48">
+        <div class="min-w-0">
             <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Filter Role</label>
-            <select name="jabatan" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
+            <select name="jabatan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
                 <option value="">Semua Role</option>
                 <option value="admin" @selected(request('jabatan')==='admin')>Admin</option>
                 <option value="group_leader" @selected(request('jabatan')==='group_leader')>Group Leader</option>
@@ -127,21 +149,23 @@
                 </optgroup>
             </select>
         </div>
-        <div class="w-full md:w-52">
+        <div class="min-w-0">
             <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Filter Departemen</label>
-            <select name="department" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
+            <select name="department" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
                 <option value="">Semua Departemen</option>
                 @foreach($departments as $dept)
                     <option value="{{ $dept }}" @selected(request('department') === $dept)>{{ $dept }}</option>
                 @endforeach
             </select>
         </div>
-        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-red-800 to-rose-700 hover:from-red-900 hover:to-rose-800 text-white rounded-xl text-xs font-black shadow-lg shadow-rose-200/50 transition-all hover:-translate-y-0.5">
-            FILTER
-        </button>
-        @if(request('search') || request('jabatan') || request('department'))
-        <a href="{{ route('master.karyawan') }}" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black transition-all">RESET</a>
-        @endif
+        <div class="flex items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-red-800 to-rose-700 hover:from-red-900 hover:to-rose-800 text-white rounded-xl text-xs font-black shadow-md shadow-rose-200/50 transition-all hover:-translate-y-0.5 whitespace-nowrap">
+                FILTER
+            </button>
+            @if(request('search') || request('jabatan') || request('department'))
+            <a href="{{ route('master.karyawan') }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-black transition-all whitespace-nowrap">RESET</a>
+            @endif
+        </div>
     </form>
 
     {{-- Table Card --}}
