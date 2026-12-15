@@ -66,7 +66,21 @@
     {{-- Attached Folder Tabs + Table Wrapper --}}
     <div>
         {{-- Folder Tabs Bar (Active tab rises & merges with table, inactive tabs sit lower) --}}
-        <div class="flex items-end gap-1.5 overflow-x-auto pt-1 px-0.5 select-none" id="subAssyTabs">
+        <style>
+            .sa-tabs{display:flex;align-items:flex-end;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+            .sa-tabs::-webkit-scrollbar{display:none}
+            .sa-tab{position:relative;display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.6rem 1rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer}
+            .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
+            .sa-tab:last-child{border-top-right-radius:1rem}
+            .sa-tab:hover{color:#0f172a;background:#e9eef4}
+            .sa-tab .sa-badge{min-width:1.5rem;text-align:center;padding:.1rem .45rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
+            .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.85rem;padding-bottom:.85rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
+            .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+            .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
+            .sa-tab.is-line{min-width:3.75rem;justify-content:center;padding-left:.7rem;padding-right:.7rem}
+            .sa-divider{width:0;align-self:stretch}
+        </style>
+        <div class="sa-tabs select-none" id="subAssyTabs">
             @php
                 $tabs = [
                     ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
@@ -82,19 +96,15 @@
                 <button type="button"
                     data-tab="{{ $tab['key'] }}"
                     onclick="selectSubAssyTab('{{ $tab['key'] }}')"
-                    class="sub-assy-tab flex items-center gap-2 whitespace-nowrap transition-all duration-150 focus:outline-none {{ $isActive
-                        ? 'bg-white text-red-600 font-bold rounded-t-2xl border-t border-x border-slate-200 px-4 pt-3 pb-3 -mb-px z-10 shadow-[0_-2px_8px_rgba(15,23,42,0.04)]'
-                        : 'bg-slate-200/80 text-slate-600 font-semibold rounded-t-xl border border-b-0 border-slate-200/90 px-3.5 py-2 mt-2 hover:bg-slate-200 hover:text-slate-800' }}">
-                    <span class="text-xs">{{ $tab['label'] }}</span>
-                    <span class="tab-badge px-2 py-0.5 rounded-full text-[10px] font-bold {{ $isActive ? 'bg-red-50 text-red-600' : 'bg-white/90 text-slate-500' }}">
-                        {{ number_format($tab['count'], 0, ',', '.') }}
-                    </span>
+                    class="sub-assy-tab sa-tab focus:outline-none {{ str_starts_with($tab['key'], 'shift') ? 'is-shift' : 'is-line' }} {{ $isActive ? 'is-active' : '' }}">
+                    <span>{{ str_starts_with($tab['key'], 'line') ? 'L' . $tab['label'] : $tab['label'] }}</span>
+                    <span class="sa-badge">{{ number_format($tab['count'], 0, ',', '.') }}</span>
                 </button>
             @endforeach
         </div>
 
         {{-- Table Card (Directly attached under active tab) --}}
-        <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0">
+        <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
             <div class="overflow-x-auto">
                 <table class="min-w-full border-collapse">
                     <thead>
@@ -189,27 +199,8 @@
 @section('scripts')
 <script>
 function selectSubAssyTab(tabKey) {
-    const activeClasses = ['bg-white', 'text-red-600', 'font-bold', 'rounded-t-2xl', 'border-t', 'border-x', 'border-slate-200', 'px-4', 'pt-3', 'pb-3', '-mb-px', 'z-10', 'shadow-[0_-2px_8px_rgba(15,23,42,0.04)]'];
-    const inactiveClasses = ['bg-slate-200/80', 'text-slate-600', 'font-semibold', 'rounded-t-xl', 'border', 'border-b-0', 'border-slate-200/90', 'px-3.5', 'py-2', 'mt-2', 'hover:bg-slate-200', 'hover:text-slate-800'];
-
     document.querySelectorAll('.sub-assy-tab').forEach(btn => {
-        const badge = btn.querySelector('.tab-badge');
-        const isTarget = btn.dataset.tab === tabKey;
-
-        btn.classList.remove(...activeClasses, ...inactiveClasses);
-        if (isTarget) {
-            btn.classList.add(...activeClasses);
-            if (badge) {
-                badge.classList.remove('bg-white/90', 'text-slate-500');
-                badge.classList.add('bg-red-50', 'text-red-600');
-            }
-        } else {
-            btn.classList.add(...inactiveClasses);
-            if (badge) {
-                badge.classList.remove('bg-red-50', 'text-red-600');
-                badge.classList.add('bg-white/90', 'text-slate-500');
-            }
-        }
+        btn.classList.toggle('is-active', btn.dataset.tab === tabKey);
     });
 
     const tabInput = document.getElementById('dateFormTab');
