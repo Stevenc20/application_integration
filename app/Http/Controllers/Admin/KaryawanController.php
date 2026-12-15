@@ -10,8 +10,30 @@ use Illuminate\Support\Facades\Hash;
 
 class KaryawanController extends Controller
 {
+    public const DEPARTMENTS = [
+        'QA',
+        'QC',
+        'Dies Shop',
+        'Procurement',
+        'IRM',
+        'Produksi Sub Assembly',
+        'Produksi Stamping',
+        'Produksi Metal Finish',
+        'Logistic',
+        'PPC',
+        'Delivery',
+        'Plant Service',
+    ];
+
+    public const ASSIGNED_LINES = [
+        'PRESS A',
+        'PRESS B',
+        'PRESS C',
+        'PRESS D',
+    ];
+
     /**
-     * Tampilkan daftar karyawan / user dengan pagination & filter jabatan.
+     * Tampilkan daftar karyawan / user dengan pagination & filter jabatan/departemen.
      */
     public function index(Request $request)
     {
@@ -22,7 +44,9 @@ class KaryawanController extends Controller
             $search = trim($request->search);
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('nrp', 'like', "%{$search}%");
+                  ->orWhere('nrp', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('department', 'like', "%{$search}%");
             });
         }
 
@@ -31,13 +55,18 @@ class KaryawanController extends Controller
             $query->where('role', $request->jabatan);
         }
 
+        // Filter departemen
+        if ($request->filled('department')) {
+            $query->where('department', $request->department);
+        }
+
         $karyawans = $query->orderBy('name')->paginate(15)->withQueryString();
 
         // Stats per jabatan / role
         $stats = [
             'total'      => User::count(),
             'operator'   => User::where('role', 'operator')->count(),
-            'leader'     => User::whereIn('role', ['leader', 'leader a', 'leader b', 'leader c', 'leader d'])->count(),
+            'leader'     => User::whereIn('role', ['leader', 'leader a', 'leader b', 'leader c', 'leader d', 'group_leader'])->count(),
             'leader a'   => User::where('role', 'leader a')->count(),
             'leader b'   => User::where('role', 'leader b')->count(),
             'leader c'   => User::where('role', 'leader c')->count(),
@@ -50,7 +79,10 @@ class KaryawanController extends Controller
             'admin'      => User::where('role', 'admin')->count(),
         ];
 
-        return view('master.karyawan', compact('karyawans', 'stats'));
+        $departments = self::DEPARTMENTS;
+        $assignedLines = self::ASSIGNED_LINES;
+
+        return view('master.karyawan', compact('karyawans', 'stats', 'departments', 'assignedLines'));
     }
 
     /**
@@ -61,28 +93,40 @@ class KaryawanController extends Controller
         $request->validate([
             'nama_karyawan' => 'required|string|max:100',
             'nrp_karyawan'  => 'required|digits_between:4,20|unique:users,nrp',
-            'jabatan'       => 'required|in:admin,operator,leader,leader a,leader b,leader c,leader d,shearing,handwork,foreman,supervisor,ppc,quality,production,manager,kadiv,direktur,presdir,superadmin,dies_shop,plant_service,irm,logistik,produksi',
+            'email'         => 'nullable|email|max:150',
+            'jabatan'       => 'required|in:admin,group_leader,operator,leader,leader a,leader b,leader c,leader d,shearing,handwork,foreman,supervisor,ppc,quality,production,manager,kadiv,direktur,presdir,superadmin,dies_shop,plant_service,irm,logistik,produksi',
+            'department'    => 'nullable|string|max:100',
+            'assigned_line' => 'nullable|string|max:100',
             'password'      => 'nullable|string|min:6',
         ], [
             'nrp_karyawan.digits_between' => 'NRP harus 4-20 digit angka.',
             'nrp_karyawan.unique'         => 'NRP sudah terdaftar, gunakan NRP yang lain.',
+            'email.email'                 => 'Format email tidak valid.',
             'password.min'                => 'Password minimal 6 karakter.',
         ]);
 
         $password = $request->filled('password') ? Hash::make($request->password) : Hash::make('password123');
+        $department = $request->filled('department') ? $request->department : null;
+        $assignedLine = $request->filled('assigned_line') ? $request->assigned_line : null;
 
-        $user = User::create([
-            'name'      => $request->nama_karyawan,
-            'nrp'       => $request->nrp_karyawan,
-            'role'      => $request->jabatan,
-            'password'  => $password,
-            'is_active' => 1,
+        User::create([
+            'name'          => $request->nama_karyawan,
+            'nrp'           => $request->nrp_karyawan,
+            'email'         => $request->filled('email') ? $request->email : null,
+            'role'          => $request->jabatan,
+            'department'    => $department,
+            'assigned_line' => $assignedLine,
+            'password'      => $password,
+            'is_active'     => 1,
         ]);
 
         // Sync ke tabel karyawans (jika ada relasi legacy)
         Karyawan::updateOrCreate(
             ['nrp_karyawan' => $request->nrp_karyawan],
-            ['nama_karyawan' => $request->nama_karyawan, 'jabatan' => $request->jabatan]
+            [
+                'nama_karyawan' => $request->nama_karyawan,
+                'jabatan'       => $request->jabatan,
+            ]
         );
 
         return redirect()->route('master.karyawan')->with('success', 'Karyawan dan akun user berhasil ditambahkan.');
@@ -98,19 +142,26 @@ class KaryawanController extends Controller
         $request->validate([
             'nama_karyawan' => 'required|string|max:100',
             'nrp_karyawan'  => 'required|digits_between:4,20|unique:users,nrp,' . $id,
-            'jabatan'       => 'required|in:admin,operator,leader,leader a,leader b,leader c,leader d,shearing,handwork,foreman,supervisor,ppc,quality,production,manager,kadiv,direktur,presdir,superadmin,dies_shop,plant_service,irm,logistik,produksi',
+            'email'         => 'nullable|email|max:150',
+            'jabatan'       => 'required|in:admin,group_leader,operator,leader,leader a,leader b,leader c,leader d,shearing,handwork,foreman,supervisor,ppc,quality,production,manager,kadiv,direktur,presdir,superadmin,dies_shop,plant_service,irm,logistik,produksi',
+            'department'    => 'nullable|string|max:100',
+            'assigned_line' => 'nullable|string|max:100',
             'password'      => 'nullable|string|min:6',
         ], [
             'nrp_karyawan.unique' => 'NRP sudah digunakan karyawan/user lain.',
+            'email.email'         => 'Format email tidak valid.',
             'password.min'        => 'Password minimal 6 karakter.',
         ]);
 
         $oldNrp = $user->nrp;
 
         $userData = [
-            'name' => $request->nama_karyawan,
-            'nrp'  => $request->nrp_karyawan,
-            'role' => $request->jabatan,
+            'name'          => $request->nama_karyawan,
+            'nrp'           => $request->nrp_karyawan,
+            'email'         => $request->filled('email') ? $request->email : null,
+            'role'          => $request->jabatan,
+            'department'    => $request->filled('department') ? $request->department : null,
+            'assigned_line' => $request->filled('assigned_line') ? $request->assigned_line : null,
         ];
 
         if ($request->filled('password')) {
