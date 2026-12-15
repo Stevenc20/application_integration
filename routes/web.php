@@ -710,6 +710,7 @@ Route::middleware(['auth', 'role:ppc'])->prefix('ppc')->name('ppc.')->group(func
 
     // Production Planning
     Route::prefix('planning')->name('planning.')->middleware('feature:production_plan')->group(function() {
+        Route::get('/sub-assy',                     [\App\Http\Controllers\Ppc\SubAssyController::class, 'index'])->name('sub_assy');
         Route::get('/production-plan',                 [ProductionPlanController::class, 'index']  )->name('production_plan');
         Route::post('/production-plan',                [ProductionPlanController::class, 'store']  )->name('production_plan.store');
         Route::post('/production-plan/import',         [ProductionPlanController::class, 'import'] )->name('production_plan.import');
