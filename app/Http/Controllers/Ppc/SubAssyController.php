@@ -19,7 +19,7 @@ class SubAssyController extends Controller
         $totalCombined = $totalShift1 + $totalShift2;
 
         $lineCounts = [];
-        for ($i = 1; $i <= 11; $i++) {
+        for ($i = 1; $i <= 14; $i++) {
             $lineCounts[$i] = 0;
         }
 
