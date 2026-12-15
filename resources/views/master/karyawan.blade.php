@@ -177,6 +177,7 @@
                         <th class="px-4 py-3.5 text-left text-[9px] font-black text-slate-400 uppercase tracking-widest border-r border-slate-700 w-10">#</th>
                         <th class="px-4 py-3.5 text-left text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700">NRP</th>
                         <th class="px-4 py-3.5 text-left text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700">Nama Karyawan</th>
+                        <th class="px-4 py-3.5 text-left text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700">Email</th>
                         <th class="px-4 py-3.5 text-center text-[9px] font-black text-amber-400 uppercase tracking-widest border-r border-slate-700">Role</th>
                         <th class="px-4 py-3.5 text-center text-[9px] font-black text-emerald-400 uppercase tracking-widest border-r border-slate-700">Departemen</th>
                         <th class="px-4 py-3.5 text-center text-[9px] font-black text-sky-400 uppercase tracking-widest border-r border-slate-700">Assigned Line</th>
@@ -249,9 +250,13 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 border-r border-slate-100">
-                            <div class="text-sm font-semibold text-slate-800">{{ $kNama }}</div>
+                            <span class="text-sm font-semibold text-slate-800">{{ $kNama }}</span>
+                        </td>
+                        <td class="px-4 py-3 border-r border-slate-100">
                             @if($kEmail)
-                            <div class="text-[11px] text-slate-400">{{ $kEmail }}</div>
+                                <span class="text-xs font-medium text-slate-600">{{ $kEmail }}</span>
+                            @else
+                                <span class="text-xs text-slate-300 font-semibold">-</span>
                             @endif
                         </td>
                         <td class="px-4 py-3 text-center border-r border-slate-100">
@@ -304,7 +309,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-16 text-center">
+                        <td colspan="8" class="px-6 py-16 text-center">
                             <div class="flex flex-col items-center gap-3">
                                 <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
