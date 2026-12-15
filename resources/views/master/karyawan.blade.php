@@ -303,42 +303,42 @@
 </div>
 
 {{-- ===== MODAL ADD USER BARU ===== --}}
-<div id="addModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4">
+<div id="addModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4 sm:p-6">
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeAddModal()"></div>
-    <div class="relative w-full max-w-md mx-auto">
+    <div class="relative w-full max-w-xl mx-auto">
         <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
             {{-- Header --}}
-            <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-slate-100">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
+            <div class="px-7 pt-7 pb-5 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Tambah User Baru</h2>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">ISI FORM UNTUK AKUN BARU</p>
+                        <h2 class="text-lg font-extrabold text-slate-800 leading-tight">Tambah User Baru</h2>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">ISI FORM UNTUK AKUN BARU</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeAddModal()" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeAddModal()" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             {{-- Form --}}
-            <form action="{{ route('master.karyawan.store') }}" method="POST" class="p-6 space-y-4">
+            <form action="{{ route('master.karyawan.store') }}" method="POST" class="p-7 space-y-5 max-h-[80vh] overflow-y-auto">
                 @csrf
 
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">NRP <span class="text-red-500">*</span></label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">NRP <span class="text-red-500">*</span></label>
                         <input type="text" name="nrp_karyawan" required placeholder="12345"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ROLE <span class="text-red-500">*</span></label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ROLE <span class="text-red-500">*</span></label>
                         <select name="jabatan" id="add_jabatan" required
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="admin">Admin</option>
                             <option value="group_leader">Group Leader</option>
                             <option value="foreman">Foreman</option>
@@ -350,22 +350,22 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">NAMA LENGKAP <span class="text-red-500">*</span></label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">NAMA LENGKAP <span class="text-red-500">*</span></label>
                     <input type="text" name="nama_karyawan" required placeholder="Masukkan nama lengkap"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">EMAIL</label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">EMAIL</label>
                     <input type="email" name="email" placeholder="user@ippi.com"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">DEPARTEMEN</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">DEPARTEMEN</label>
                         <select name="department" id="add_department"
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="">-- Pilih Departemen --</option>
                             @foreach($departments as $dept)
                                 <option value="{{ $dept }}">{{ $dept }}</option>
@@ -373,9 +373,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ASSIGNED LINE</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ASSIGNED LINE</label>
                         <select name="assigned_line" id="add_assigned_line"
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="">Semua Line</option>
                             @foreach($assignedLines as $line)
                                 <option value="{{ $line }}">{{ $line }}</option>
@@ -385,16 +385,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">PASSWORD <span class="text-slate-400 font-normal normal-case">(default: password123)</span></label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">PASSWORD <span class="text-slate-400 font-normal normal-case">(default: password123)</span></label>
                     <input type="password" name="password" placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button type="button" onclick="closeAddModal()" class="w-full px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl text-sm font-bold transition-all">
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeAddModal()" class="w-full px-5 py-3 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl text-sm font-bold transition-all">
                         Batal
                     </button>
-                    <button type="submit" class="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md shadow-red-200 transition-all">
+                    <button type="submit" class="w-full px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md shadow-red-200 transition-all">
                         Tambah User
                     </button>
                 </div>
@@ -404,43 +404,43 @@
 </div>
 
 {{-- ===== MODAL EDIT USER ===== --}}
-<div id="editModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4">
+<div id="editModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4 sm:p-6">
     <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeKaryawanEditModal()"></div>
-    <div class="relative w-full max-w-md mx-auto">
+    <div class="relative w-full max-w-xl mx-auto">
         <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
             {{-- Header --}}
-            <div class="px-6 pt-6 pb-4 flex items-center justify-between border-b border-slate-100">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
+            <div class="px-7 pt-7 pb-5 flex items-center justify-between border-b border-slate-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                         </svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-800 leading-tight">Edit Data User</h2>
-                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">PERBARUI INFORMASI AKUN</p>
+                        <h2 class="text-lg font-extrabold text-slate-800 leading-tight">Edit Data User</h2>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">PERBARUI INFORMASI AKUN</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeKaryawanEditModal()" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
+                <button type="button" onclick="closeKaryawanEditModal()" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             {{-- Form --}}
-            <form id="editForm" method="POST" class="p-6 space-y-4">
+            <form id="editForm" method="POST" class="p-7 space-y-5 max-h-[80vh] overflow-y-auto">
                 @csrf
                 @method('PUT')
 
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">NRP <span class="text-red-500">*</span></label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">NRP <span class="text-red-500">*</span></label>
                         <input type="text" id="edit_nrp" name="nrp_karyawan" required placeholder="12345"
-                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ROLE <span class="text-red-500">*</span></label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ROLE <span class="text-red-500">*</span></label>
                         <select name="jabatan" id="edit_jabatan" required
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="admin">Admin</option>
                             <option value="group_leader">Group Leader</option>
                             <option value="foreman">Foreman</option>
@@ -471,22 +471,22 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">NAMA LENGKAP <span class="text-red-500">*</span></label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">NAMA LENGKAP <span class="text-red-500">*</span></label>
                     <input type="text" id="edit_nama" name="nama_karyawan" required placeholder="Masukkan nama lengkap"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">EMAIL</label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">EMAIL</label>
                     <input type="email" id="edit_email" name="email" placeholder="user@ippi.com"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">DEPARTEMEN</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">DEPARTEMEN</label>
                         <select name="department" id="edit_department"
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="">-- Pilih Departemen --</option>
                             @foreach($departments as $dept)
                                 <option value="{{ $dept }}">{{ $dept }}</option>
@@ -494,9 +494,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">ASSIGNED LINE</label>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ASSIGNED LINE</label>
                         <select name="assigned_line" id="edit_assigned_line"
-                            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                             <option value="">Semua Line</option>
                             @foreach($assignedLines as $line)
                                 <option value="{{ $line }}">{{ $line }}</option>
@@ -506,16 +506,16 @@
                 </div>
 
                 <div>
-                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">PASSWORD <span class="text-slate-400 font-normal normal-case">(kosongkan jika tidak diubah)</span></label>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">PASSWORD <span class="text-slate-400 font-normal normal-case">(kosongkan jika tidak diubah)</span></label>
                     <input type="password" id="edit_password" name="password" placeholder="••••••••"
-                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 pt-2">
-                    <button type="button" onclick="closeKaryawanEditModal()" class="w-full px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl text-sm font-bold transition-all">
+                <div class="grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeKaryawanEditModal()" class="w-full px-5 py-3 bg-white hover:bg-slate-50 text-slate-600 border border-slate-200 rounded-xl text-sm font-bold transition-all">
                         Batal
                     </button>
-                    <button type="submit" class="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md shadow-red-200 transition-all">
+                    <button type="submit" class="w-full px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-bold shadow-md shadow-red-200 transition-all">
                         Simpan Perubahan
                     </button>
                 </div>
