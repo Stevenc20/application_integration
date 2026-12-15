@@ -13,11 +13,19 @@ class ProductionSession extends Model
         'pause_time',
         'finish_time',
         'total_seconds',
-        'status'
+        'status',
+        'started_by_user_id',
+        'started_by_name',
+        'started_by_role',
     ];
 
     public function jobMaster()
     {
         return $this->belongsTo(JobMaster::class, 'job_master_id');
+    }
+
+    public function startedByUser()
+    {
+        return $this->belongsTo(User::class, 'started_by_user_id');
     }
 }

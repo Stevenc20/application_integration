@@ -130,7 +130,13 @@ class ProductionService
                 throw new \Exception("Item ini sudah mencapai target produksi ({$totalAchievedOk}/{$targetLimit} pcs) dan tidak dapat dijalankan kembali.");
             }
 
+            $authUser = \Illuminate\Support\Facades\Auth::user();
             $session->status = 'running';
+            if ($authUser && empty($session->started_by_user_id)) {
+                $session->started_by_user_id = $authUser->id;
+                $session->started_by_name = $authUser->name;
+                $session->started_by_role = $authUser->role;
+            }
             $session->save();
 
             // Auto cut-off: Stop and complete any other running job on the same line so only 1 job runs at a time
@@ -152,6 +158,11 @@ class ProductionService
             }
 
             $updateData = ['status' => 'running', 'finished_at' => null];
+            if ($authUser && empty($currentJobMaster?->started_by_user_id)) {
+                $updateData['started_by_user_id'] = $authUser->id;
+                $updateData['started_by_name'] = $authUser->name;
+                $updateData['started_by_role'] = $authUser->role;
+            }
             
             if ($enqueueOnly) {
                 $updateData['started_at'] = null;

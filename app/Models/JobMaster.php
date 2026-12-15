@@ -25,6 +25,9 @@ class JobMaster extends Model
         'target_qty',
         'ppc_revision_id',
         'ppc_revision_active',
+        'started_by_user_id',
+        'started_by_name',
+        'started_by_role',
     ];
 
     protected $casts = [

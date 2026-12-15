@@ -392,6 +392,28 @@
                             <span class="text-xs sm:text-sm font-black text-slate-700 leading-none block mt-1.5">{{ now()->format('d/m/Y') }}</span>
                         </div>
                     </div>
+
+                    @php
+                        $operatorName = $activeJob->started_by_name ?? null;
+                        $operatorRole = $activeJob->started_by_role ?? null;
+                        if (!$operatorName && isset($activeSession)) {
+                            $operatorName = $activeSession->started_by_name ?? null;
+                            $operatorRole = $activeSession->started_by_role ?? null;
+                        }
+                    @endphp
+                    <div class="flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[10px]">
+                        <span class="text-slate-400 font-bold uppercase tracking-wider shrink-0">Leader</span>
+                        <div class="flex items-center gap-1.5 min-w-0 justify-end">
+                            @if($operatorName)
+                                <span class="font-bold text-slate-700 truncate" title="{{ $operatorName }}{{ $operatorRole ? ' (' . $operatorRole . ')' : '' }}">{{ $operatorName }}</span>
+                                @if($operatorRole)
+                                    <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 text-[9px] font-black uppercase tracking-wider shrink-0">{{ $operatorRole }}</span>
+                                @endif
+                            @else
+                                <span class="text-slate-400 font-semibold">-</span>
+                            @endif
+                        </div>
+                    </div>
                 </div>
             </div>
 
