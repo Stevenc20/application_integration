@@ -503,41 +503,41 @@
 
         <table id="planTable" class="w-full table-fixed border-collapse text-left">
             <thead>
-                <tr class="bg-slate-900 whitespace-nowrap">
+                <tr class="bg-slate-100 border-b border-slate-200 whitespace-nowrap">
                     {{-- Group: Sticky Reference Columns (0, 1, 2) --}}
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 w-[38px]">≣</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 w-[36px]">#</th>
-                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-200 uppercase tracking-widest border-r-2 border-slate-600 w-[19%]">Job Master</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-200 w-[38px]">≣</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-200 w-[36px]">#</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-700 uppercase tracking-widest border-r-2 border-slate-300 w-[19%]">Job Master</th>
                     {{-- Page 1: Identity & Output Monitoring (3..11) --}}
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[6%]">Type</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[7%]">Qty/Plt</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[7%]">Tot. Plt</th>
-                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 w-[14%]">Job No.</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Plan</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-emerald-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">OK</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-yellow-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Repair</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-rose-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Reject</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-200 uppercase tracking-widest text-center w-[9%]">Balance</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[6%]">Type</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[7%]">Qty/Plt</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[7%]">Tot. Plt</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest border-r border-slate-200 w-[14%]">Job No.</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8.5%]">Plan</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-emerald-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8.5%]">OK</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-yellow-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">Repair</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-rose-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">Reject</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-700 uppercase tracking-widest text-center w-[9%]">Balance</th>
                     {{-- Page 2: Time Metrics (12..20) --}}
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Mesin</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">CT"</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[9.5%]">Proc.Time</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Reg Act</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">DCT</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">MCT</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Plan DCT</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">TPT</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center w-[9%]">GSPH</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">Mesin</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">CT"</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-700 uppercase tracking-widest text-center border-r border-slate-200 w-[9.5%]">Proc.Time</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8.5%]">Reg Act</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">DCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8%]">MCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8.5%]">Plan DCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-700 uppercase tracking-widest text-center border-r border-slate-200 w-[8.5%]">TPT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center w-[9%]">GSPH</th>
                     {{-- Page 3: Schedule & Machine Allocation (21..29) --}}
-                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 w-[7.5%]">Start</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 w-[7.5%]">Finish</th>
-                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 w-[21%]">Keterangan</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-1</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-2</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-3</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-4</th>
-                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[6%]">DT</th>
-                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center w-[12%]">Status</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-700 uppercase tracking-widest text-center border-r border-slate-200 w-[7.5%]">Start</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-700 uppercase tracking-widest text-center border-r border-slate-200 w-[7.5%]">Finish</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest border-r border-slate-200 w-[21%]">Keterangan</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[5.5%]">A-1</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[5.5%]">A-2</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[5.5%]">A-3</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[5.5%]">A-4</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center border-r border-slate-200 w-[6%]">DT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-600 uppercase tracking-widest text-center w-[12%]">Status</th>
                 </tr>
             </thead>
             <tbody id="planTableBody" class="divide-y divide-slate-100">
