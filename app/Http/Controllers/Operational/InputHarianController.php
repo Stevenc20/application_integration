@@ -250,6 +250,26 @@ class InputHarianController extends Controller
             ->pluck('id');
         $plans = $plans->filter(fn ($p) => $keptPlanIds->contains($p->id))->values();
 
+        // Saat menampilkan Semua Line, deduplikasi baris ISTIRAHAT yang memiliki jam sama
+        // agar tidak muncul bertumpuk dari masing-masing Press (A, B, C, D).
+        $isAllLines = !($lineFilter && strtoupper($lineFilter) !== 'ALL');
+        if ($isAllLines) {
+            $seenBreaks = [];
+            $plans = $plans->filter(function ($p) use (&$seenBreaks) {
+                if (($p->row_type ?? 'job') !== 'break') {
+                    return true;
+                }
+                $startKey = substr(trim((string) ($p->start_time ?? '')), 0, 5);
+                $endKey   = substr(trim((string) ($p->finish_time ?? '')), 0, 5);
+                $breakKey = $startKey . '|' . $endKey;
+                if (isset($seenBreaks[$breakKey])) {
+                    return false;
+                }
+                $seenBreaks[$breakKey] = true;
+                return true;
+            })->values();
+        }
+
         // Identifier PPC: gabungkan parent + child (split istirahat) lalu urutkan
         // berdasarkan row_no PPC agar antrean sama persis dengan timeline PPC.
         $scheduledJobNumbers = $plans->concat($childPlans->flatten(1))
@@ -436,21 +456,45 @@ class InputHarianController extends Controller
         });
 
         // Pin active 'Running' / 'Paused' job ke baris paling atas agar terlihat sedang jalan.
-        // Saat job berstatus 'completed' (atau status selain running/paused), otomatis kembali ke urutan nomor antrean PPC murni (row_no, lalu id).
-        $plans = $plans->sort(function ($a, $b) {
+        // Saat mode Semua Line, urutkan berdasarkan jam jadwal (start_time) agar posisi ISTIRAHAT dan job kronologis.
+        // Saat mode 1 Line, ikuti urutan nomor antrean PPC murni (row_no, lalu id).
+        $toScheduleMin = static function ($timeVal): int {
+            $str = trim((string) ($timeVal ?? ''));
+            if (preg_match('/^(\d{1,2}):(\d{2})/', $str, $m)) {
+                $mins = ((int) $m[1]) * 60 + ((int) $m[2]);
+                return $mins < 450 ? $mins + 1440 : $mins; // < 07:30 dianggap lanjutan setelah tengah malam
+            }
+            return 999999;
+        };
+
+        $plans = $plans->sort(function ($a, $b) use ($isAllLines, $toScheduleMin) {
             $isRunA = in_array(strtolower($a->job_data?->status ?? $a->status ?? 'pending'), ['running', 'paused']) ? 0 : 1;
             $isRunB = in_array(strtolower($b->job_data?->status ?? $b->status ?? 'pending'), ['running', 'paused']) ? 0 : 1;
 
-            if ($isRunA === $isRunB) {
-                $rowA = (int) ($a->row_no ?? 999999);
-                $rowB = (int) ($b->row_no ?? 999999);
-                if ($rowA === $rowB) {
-                    return $a->id <=> $b->id;
-                }
-                return $rowA <=> $rowB;
+            if ($isRunA !== $isRunB) {
+                return $isRunA <=> $isRunB;
             }
 
-            return $isRunA <=> $isRunB;
+            if ($isAllLines) {
+                $timeA = $toScheduleMin($a->start_time);
+                $timeB = $toScheduleMin($b->start_time);
+                if ($timeA !== $timeB) {
+                    return $timeA <=> $timeB;
+                }
+                // Jika jam mulai sama, tampilkan break dulu sebelum job yang mulai di jam tersebut
+                $typeA = ($a->row_type ?? 'job') === 'break' ? 0 : 1;
+                $typeB = ($b->row_type ?? 'job') === 'break' ? 0 : 1;
+                if ($typeA !== $typeB) {
+                    return $typeA <=> $typeB;
+                }
+            }
+
+            $rowA = (int) ($a->row_no ?? 999999);
+            $rowB = (int) ($b->row_no ?? 999999);
+            if ($rowA === $rowB) {
+                return $a->id <=> $b->id;
+            }
+            return $rowA <=> $rowB;
         })->values();
 
         // Determine if all jobs are done (for showing "Akhiri Shift" button)
