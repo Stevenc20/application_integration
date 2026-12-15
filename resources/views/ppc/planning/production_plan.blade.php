@@ -457,9 +457,9 @@
                 </span>
                 <p class="text-xs font-semibold text-amber-950 leading-snug">
                     Scroll bawah sudah dihapus agar tabel selalu pas di layar. Gunakan tombol segitiga
-                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-slate-900 text-amber-400 text-[10px] font-black">◀</span>
+                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-white border border-amber-300 text-red-600 text-[10px] font-black shadow-xs">◀</span>
                     dan
-                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-slate-900 text-amber-400 text-[10px] font-black">▶</span>
+                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-white border border-amber-300 text-red-600 text-[10px] font-black shadow-xs">▶</span>
                     di bagian atas header tabel untuk menggeser grup kolom ke kanan &amp; kiri.
                 </p>
             </div>
@@ -471,31 +471,31 @@
 
     {{-- Main Content Table (Exact-Fit Column Pagination, No Bottom Scrollbar) --}}
     <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-        {{-- Top Header Bar with Left/Right Triangle Column Controls --}}
-        <div class="bg-slate-950 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3 select-none">
+        {{-- Top Header Bar with Left/Right Triangle Column Controls (Light Theme) --}}
+        <div class="bg-slate-50/90 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-3 select-none">
             <button type="button" id="colPrevBtn" onclick="shiftPlanColPage(-1)"
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-white text-[11px] font-black uppercase tracking-wider border border-slate-700 transition-all cursor-pointer">
-                <span class="text-amber-400 text-xs leading-none">&#9664;</span>
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 disabled:opacity-40 disabled:pointer-events-none text-slate-700 text-[11px] font-black uppercase tracking-wider border border-slate-200 shadow-xs transition-all cursor-pointer">
+                <span class="text-red-600 text-xs leading-none">&#9664;</span>
                 <span>Geser Kiri</span>
             </button>
 
             <div class="flex items-center gap-1.5 overflow-x-auto">
                 <button type="button" onclick="setPlanColPage(0)" data-col-dot="0"
-                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    class="plan-col-pill px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
                     1 &bull; Output &amp; Qty
                 </button>
                 <button type="button" onclick="setPlanColPage(1)" data-col-dot="1"
-                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    class="plan-col-pill px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
                     2 &bull; Waktu &amp; GSPH
                 </button>
                 <button type="button" onclick="setPlanColPage(2)" data-col-dot="2"
-                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    class="plan-col-pill px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
                     3 &bull; Jadwal &amp; Mesin
                 </button>
             </div>
 
             <button type="button" id="colNextBtn" onclick="shiftPlanColPage(1)"
-                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-white disabled:border-slate-700 disabled:opacity-35 disabled:pointer-events-none text-slate-950 text-[11px] font-black uppercase tracking-wider border border-amber-400 shadow-sm transition-all cursor-pointer">
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-white disabled:text-slate-400 disabled:border-slate-200 disabled:shadow-none disabled:opacity-50 disabled:pointer-events-none text-white text-[11px] font-black uppercase tracking-wider border border-red-600 shadow-sm shadow-red-200 transition-all cursor-pointer">
                 <span>Geser Kanan</span>
                 <span class="text-xs leading-none">&#9654;</span>
             </button>
@@ -1637,9 +1637,9 @@ document.addEventListener('click', function(e) {
             document.querySelectorAll('.plan-col-pill').forEach(function (pill) {
                 const idx = parseInt(pill.getAttribute('data-col-dot') || '0', 10);
                 if (idx === currentColPage) {
-                    pill.className = 'plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 shadow-sm transition-all cursor-pointer';
+                    pill.className = 'plan-col-pill px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-red-600 text-white border border-red-600 shadow-sm shadow-red-200 transition-all cursor-pointer';
                 } else {
-                    pill.className = 'plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all cursor-pointer';
+                    pill.className = 'plan-col-pill px-3 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-wider bg-white text-slate-600 border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all cursor-pointer';
                 }
             });
         }
