@@ -303,21 +303,21 @@
 </div>
 
 {{-- ===== MODAL ADD USER BARU ===== --}}
-<div id="addModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4 sm:p-6">
-    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeAddModal()"></div>
-    <div class="relative w-full max-w-xl mx-auto">
-        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+<div id="addModal" class="fixed inset-0 z-[99999] hidden items-start justify-center overflow-y-auto px-4 pt-10 pb-8 sm:pt-14 sm:pb-10">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeAddModal()"></div>
+    <div class="relative w-full max-w-xl mx-auto my-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-100">
             {{-- Header --}}
-            <div class="px-7 pt-7 pb-5 flex items-center justify-between border-b border-slate-100">
+            <div class="px-7 py-5 flex items-center justify-between border-b border-slate-100">
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                         </svg>
                     </div>
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-800 leading-tight">Tambah User Baru</h2>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">ISI FORM UNTUK AKUN BARU</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">ISI FORM UNTUK AKUN BARU</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeAddModal()" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
@@ -326,7 +326,7 @@
             </div>
 
             {{-- Form --}}
-            <form action="{{ route('master.karyawan.store') }}" method="POST" class="p-7 space-y-5 max-h-[80vh] overflow-y-auto">
+            <form action="{{ route('master.karyawan.store') }}" method="POST" class="p-7 space-y-5">
                 @csrf
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -372,15 +372,20 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    <div class="relative" id="add_line_dropdown">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ASSIGNED LINE</label>
-                        <select name="assigned_line" id="add_assigned_line"
-                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
-                            <option value="">Semua Line</option>
+                        <input type="hidden" name="assigned_line" id="add_assigned_line" value="">
+                        <button type="button" onclick="toggleLineDropup('add')"
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 flex items-center justify-between focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            <span id="add_assigned_line_label">Semua Line</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                        </button>
+                        <div id="add_line_menu" class="hidden absolute left-0 right-0 bottom-full mb-1.5 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
+                            <button type="button" onclick="selectLineDropup('add', '', 'Semua Line')" class="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors">Semua Line</button>
                             @foreach($assignedLines as $line)
-                                <option value="{{ $line }}">{{ $line }}</option>
+                                <button type="button" onclick="selectLineDropup('add', '{{ $line }}', '{{ $line }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors">{{ $line }}</button>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
                 </div>
 
@@ -404,21 +409,21 @@
 </div>
 
 {{-- ===== MODAL EDIT USER ===== --}}
-<div id="editModal" class="fixed inset-0 z-[99999] hidden items-center justify-center p-4 sm:p-6">
-    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeKaryawanEditModal()"></div>
-    <div class="relative w-full max-w-xl mx-auto">
-        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100">
+<div id="editModal" class="fixed inset-0 z-[99999] hidden items-start justify-center overflow-y-auto px-4 pt-10 pb-8 sm:pt-14 sm:pb-10">
+    <div class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onclick="closeKaryawanEditModal()"></div>
+    <div class="relative w-full max-w-xl mx-auto my-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-100">
             {{-- Header --}}
-            <div class="px-7 pt-7 pb-5 flex items-center justify-between border-b border-slate-100">
+            <div class="px-7 py-5 flex items-center justify-between border-b border-slate-100">
                 <div class="flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
+                    <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
                         </svg>
                     </div>
                     <div>
                         <h2 class="text-lg font-extrabold text-slate-800 leading-tight">Edit Data User</h2>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1">PERBARUI INFORMASI AKUN</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">PERBARUI INFORMASI AKUN</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeKaryawanEditModal()" class="w-9 h-9 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 hover:bg-slate-50 flex items-center justify-center transition-colors">
@@ -427,7 +432,7 @@
             </div>
 
             {{-- Form --}}
-            <form id="editForm" method="POST" class="p-7 space-y-5 max-h-[80vh] overflow-y-auto">
+            <form id="editForm" method="POST" class="p-7 space-y-5">
                 @csrf
                 @method('PUT')
 
@@ -493,15 +498,20 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
+                    <div class="relative" id="edit_line_dropdown">
                         <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">ASSIGNED LINE</label>
-                        <select name="assigned_line" id="edit_assigned_line"
-                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
-                            <option value="">Semua Line</option>
+                        <input type="hidden" name="assigned_line" id="edit_assigned_line" value="">
+                        <button type="button" onclick="toggleLineDropup('edit')"
+                            class="w-full px-4 py-3 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 flex items-center justify-between focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none transition-all">
+                            <span id="edit_assigned_line_label">Semua Line</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"/></svg>
+                        </button>
+                        <div id="edit_line_menu" class="hidden absolute left-0 right-0 bottom-full mb-1.5 bg-white border border-slate-200 rounded-xl shadow-xl py-1.5 z-50">
+                            <button type="button" onclick="selectLineDropup('edit', '', 'Semua Line')" class="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors">Semua Line</button>
                             @foreach($assignedLines as $line)
-                                <option value="{{ $line }}">{{ $line }}</option>
+                                <button type="button" onclick="selectLineDropup('edit', '{{ $line }}', '{{ $line }}')" class="w-full text-left px-4 py-2 text-sm font-medium text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors">{{ $line }}</button>
                             @endforeach
-                        </select>
+                        </div>
                     </div>
                 </div>
 
@@ -562,11 +572,32 @@
 function showModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
 function hideModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
+// ================= LINE DROP-UP HANDLERS =================
+function toggleLineDropup(prefix) {
+    const menu = document.getElementById(prefix + '_line_menu');
+    if (menu) menu.classList.toggle('hidden');
+}
+function selectLineDropup(prefix, val, label) {
+    document.getElementById(prefix + '_assigned_line').value = val;
+    document.getElementById(prefix + '_assigned_line_label').textContent = label || 'Semua Line';
+    const menu = document.getElementById(prefix + '_line_menu');
+    if (menu) menu.classList.add('hidden');
+}
+document.addEventListener('click', function (e) {
+    ['add', 'edit'].forEach(prefix => {
+        const wrap = document.getElementById(prefix + '_line_dropdown');
+        const menu = document.getElementById(prefix + '_line_menu');
+        if (wrap && menu && !wrap.contains(e.target)) {
+            menu.classList.add('hidden');
+        }
+    });
+});
+
 // ================= ADD =================
 function openAddModal() {
     document.getElementById('add_jabatan').value = 'operator';
     document.getElementById('add_department').value = '';
-    document.getElementById('add_assigned_line').value = '';
+    selectLineDropup('add', '', 'Semua Line');
     showModal('addModal');
 }
 function closeAddModal() { hideModal('addModal'); }
@@ -578,7 +609,7 @@ function openKaryawanEditModal(data) {
     document.getElementById('edit_email').value         = data.email || '';
     document.getElementById('edit_jabatan').value       = data.jabatan || 'operator';
     document.getElementById('edit_department').value    = data.department || '';
-    document.getElementById('edit_assigned_line').value = data.assigned_line || '';
+    selectLineDropup('edit', data.assigned_line || '', data.assigned_line || 'Semua Line');
     const pwd = document.getElementById('edit_password');
     if (pwd) pwd.value = '';
     document.getElementById('editForm').action = '/master/karyawan/update/' + data.id;
