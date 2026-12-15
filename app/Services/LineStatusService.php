@@ -199,9 +199,13 @@ class LineStatusService
                 continue;
             }
 
-            // 6. PRODUCTION (running session, atau running job tanpa open downtime/dandori)
-            $hasRunningJob = $lineJobs->contains(fn ($j) => strtolower((string) $j->status) === 'running');
-            if (array_intersect($lineJobIds, $activeSessionJobIds) || $hasRunningJob) {
+            // 6. PRODUCTION (running session, running job, atau paused job yang sudah mulai tanpa open downtime/dandori)
+            $hasActiveProductionJob = $lineJobs->contains(function ($j) {
+                $st = strtolower((string) $j->status);
+
+                return $st === 'running' || ($st === 'paused' && $j->started_at !== null);
+            });
+            if (array_intersect($lineJobIds, $activeSessionJobIds) || $hasActiveProductionJob) {
                 $statuses[$line] = ['label' => 'PRODUCTION', 'color' => 'green', 'pulse' => true];
 
                 continue;

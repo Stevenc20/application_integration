@@ -1380,6 +1380,21 @@ class ProductionService
                 ['downtime_seconds' => $totalDowntime]
             );
 
+            // Auto-resume job if it was left paused and no other downtime/dandori is still open
+            $jobMaster = JobMaster::find($downtime->job_master_id);
+            if ($jobMaster && strtolower((string) $jobMaster->status) === 'paused') {
+                $hasOtherOpenDowntime = Downtime::where('job_master_id', $downtime->job_master_id)
+                    ->whereNull('finish_time')
+                    ->exists();
+                $hasOpenDandori = Dandori::where('next_job_id', $downtime->job_master_id)
+                    ->whereNull('finish_time')
+                    ->exists();
+
+                if (!$hasOtherOpenDowntime && !$hasOpenDandori) {
+                    $this->resumeJob($downtime->job_master_id);
+                }
+            }
+
             // Sync actual downtime to PPC ProductionPlan
             $this->syncPlan($downtime->job_master_id);
 
