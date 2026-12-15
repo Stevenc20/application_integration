@@ -447,47 +447,97 @@
     @endforeach
     @endif
 
-    {{-- Main Content Table --}}
-    <div class="overflow-x-auto rounded-3xl border border-slate-200 bg-white custom-scrollbar shadow-sm">
-        <table id="planTable" class="w-full table-auto border-collapse text-left">
+    {{-- Onboarding Adaptation Banner for New Column Navigation --}}
+    <div id="colNavOnboarding" class="hidden mb-3 rounded-2xl border border-amber-300/80 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 px-4 py-3 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider shadow-sm shrink-0">
+                    <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                    Adaptasi Baru
+                </span>
+                <p class="text-xs font-semibold text-amber-950 leading-snug">
+                    Scroll bawah sudah dihapus agar tabel selalu pas di layar. Gunakan tombol segitiga
+                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-slate-900 text-amber-400 text-[10px] font-black">◀</span>
+                    dan
+                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 mx-0.5 rounded bg-slate-900 text-amber-400 text-[10px] font-black">▶</span>
+                    di bagian atas header tabel untuk menggeser grup kolom ke kanan &amp; kiri.
+                </p>
+            </div>
+            <button type="button" onclick="dismissColNavOnboarding()" class="self-end sm:self-auto px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-black tracking-wide transition-colors shrink-0">
+                Mengerti
+            </button>
+        </div>
+    </div>
+
+    {{-- Main Content Table (Exact-Fit Column Pagination, No Bottom Scrollbar) --}}
+    <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        {{-- Top Header Bar with Left/Right Triangle Column Controls --}}
+        <div class="bg-slate-950 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-3 select-none">
+            <button type="button" id="colPrevBtn" onclick="shiftPlanColPage(-1)"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-white text-[11px] font-black uppercase tracking-wider border border-slate-700 transition-all cursor-pointer">
+                <span class="text-amber-400 text-xs leading-none">&#9664;</span>
+                <span>Geser Kiri</span>
+            </button>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto">
+                <button type="button" onclick="setPlanColPage(0)" data-col-dot="0"
+                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    1 &bull; Output &amp; Qty
+                </button>
+                <button type="button" onclick="setPlanColPage(1)" data-col-dot="1"
+                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    2 &bull; Waktu &amp; GSPH
+                </button>
+                <button type="button" onclick="setPlanColPage(2)" data-col-dot="2"
+                    class="plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer">
+                    3 &bull; Jadwal &amp; Mesin
+                </button>
+            </div>
+
+            <button type="button" id="colNextBtn" onclick="shiftPlanColPage(1)"
+                class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-white disabled:border-slate-700 disabled:opacity-35 disabled:pointer-events-none text-slate-950 text-[11px] font-black uppercase tracking-wider border border-amber-400 shadow-sm transition-all cursor-pointer">
+                <span>Geser Kanan</span>
+                <span class="text-xs leading-none">&#9654;</span>
+            </button>
+        </div>
+
+        <table id="planTable" class="w-full table-fixed border-collapse text-left">
             <thead>
                 <tr class="bg-slate-900 whitespace-nowrap">
-                    {{-- Group: Drag Handle --}}
-                    <th class="px-2 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 w-[60px] min-w-[60px]">≣</th>
-                    {{-- Group: Identity --}}
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 min-w-[40px] w-[40px]">#</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 min-w-[250px]">Job Master</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Type</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Qty/Plt</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Tot. Plt</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 min-w-[180px]">Job No.</th>
-                    {{-- Group: Output Monitoring --}}
-                    <th class="px-3 py-4 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Plan</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-emerald-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">OK</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-yellow-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Repair</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-rose-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Reject</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Balance</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Mesin</th>
-                    {{-- Group: Time Metrics --}}
-                    <th class="px-3 py-4 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">CT"</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Proc.Time</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Reg Act</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">DCT</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">MCT</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">Plan DCT</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[90px]">TPT</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[100px]">GSPH</th>
-                    {{-- Group: Schedule --}}
-                    <th class="px-3 py-4 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Start</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[80px]">Finish</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 min-w-[250px]">Keterangan</th>
-                    {{-- Group: Machine Allocation --}}
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">A-1</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">A-2</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">A-3</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">A-4</th>
-                    <th class="px-3 py-4 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 min-w-[70px]">DT</th>
-                    <th class="px-4 py-4 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center min-w-[120px]">Status</th>
+                    {{-- Group: Sticky Reference Columns (0, 1, 2) --}}
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 w-[38px]">≣</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-500 uppercase tracking-widest text-center border-r border-slate-700 w-[36px]">#</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-200 uppercase tracking-widest border-r-2 border-slate-600 w-[19%]">Job Master</th>
+                    {{-- Page 1: Identity & Output Monitoring (3..11) --}}
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[6%]">Type</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[7%]">Qty/Plt</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[7%]">Tot. Plt</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 w-[14%]">Job No.</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Plan</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-emerald-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">OK</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-yellow-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Repair</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-rose-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Reject</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-200 uppercase tracking-widest text-center w-[9%]">Balance</th>
+                    {{-- Page 2: Time Metrics (12..20) --}}
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">Mesin</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">CT"</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[9.5%]">Proc.Time</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Reg Act</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">DCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-sky-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8%]">MCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">Plan DCT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-amber-400 uppercase tracking-widest text-center border-r border-slate-700 w-[8.5%]">TPT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center w-[9%]">GSPH</th>
+                    {{-- Page 3: Schedule & Machine Allocation (21..29) --}}
+                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 w-[7.5%]">Start</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-violet-400 uppercase tracking-widest text-center border-r border-slate-700 w-[7.5%]">Finish</th>
+                    <th class="px-3 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest border-r border-slate-700 w-[21%]">Keterangan</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-1</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-2</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-3</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[5.5%]">A-4</th>
+                    <th class="px-1.5 py-3.5 text-[9px] font-black text-slate-400 uppercase tracking-widest text-center border-r border-slate-700 w-[6%]">DT</th>
+                    <th class="px-2 py-3.5 text-[9px] font-black text-slate-300 uppercase tracking-widest text-center w-[12%]">Status</th>
                 </tr>
             </thead>
             <tbody id="planTableBody" class="divide-y divide-slate-100">
@@ -819,7 +869,7 @@
                             @endif
                      @empty
                         <tr>
-                            <td colspan="27" class="px-6 py-12 text-center">
+                            <td colspan="30" class="px-6 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center space-y-3">
                                     <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -895,7 +945,7 @@
                             <td class="px-3 py-4 text-center font-bold text-emerald-700 border-r border-emerald-100 text-[10px]">—</td>
                             
                             {{-- 20: Keterangan --}}
-                            <td class="px-4 py-4 border-r border-emerald-100 min-w-[260px]"></td>
+                            <td class="px-4 py-4 border-r border-emerald-100"></td>
                             
                             {{-- 20-23: A1-A4 --}}
                             <td class="px-3 py-4 text-center font-bold text-emerald-700 border-r border-emerald-100 text-xs">{{ $totalFinishRow->a1 ?: '0' }}</td>
@@ -1524,6 +1574,115 @@ document.addEventListener('click', function(e) {
             });
         }
     });
+    // =========================================================================
+    // EXACT-FIT COLUMN PAGINATION ENGINE (NO BOTTOM HORIZONTAL SCROLLBAR)
+    // =========================================================================
+    (function () {
+        const COL_PAGES = [
+            // Page 0: Sticky (0..2) + Identity & Output (3..11)
+            new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+            // Page 1: Sticky (0..2) + Time & Productivity (12..20)
+            new Set([0, 1, 2, 12, 13, 14, 15, 16, 17, 18, 19, 20]),
+            // Page 2: Sticky (0..2) + Schedule & Machine Allocation (21..29)
+            new Set([0, 1, 2, 21, 22, 23, 24, 25, 26, 27, 28, 29]),
+        ];
+
+        const ONBOARD_KEY = 'ppc_plan_col_nav_seen_v1';
+        let currentColPage = 0;
+
+        function annotateRowCells(tr) {
+            if (tr.dataset.colAnnotated === '1') return;
+            let cursor = 0;
+            Array.from(tr.children).forEach(function (cell) {
+                const origSpan = parseInt(cell.getAttribute('data-orig-colspan') || cell.colSpan || '1', 10) || 1;
+                cell.setAttribute('data-orig-colspan', String(origSpan));
+                cell.setAttribute('data-col-start', String(cursor));
+                cell.setAttribute('data-col-end', String(cursor + origSpan - 1));
+                cursor += origSpan;
+            });
+            tr.dataset.colAnnotated = '1';
+        }
+
+        function applyPlanColPage(pageIndex) {
+            const table = document.getElementById('planTable');
+            if (!table) return;
+
+            currentColPage = Math.max(0, Math.min(COL_PAGES.length - 1, pageIndex));
+            const visibleSet = COL_PAGES[currentColPage];
+
+            table.querySelectorAll('tr').forEach(function (tr) {
+                annotateRowCells(tr);
+                Array.from(tr.children).forEach(function (cell) {
+                    const start = parseInt(cell.getAttribute('data-col-start') || '0', 10);
+                    const end = parseInt(cell.getAttribute('data-col-end') || '0', 10);
+                    let activeSpan = 0;
+                    for (let c = start; c <= end; c++) {
+                        if (visibleSet.has(c)) activeSpan++;
+                    }
+                    if (activeSpan <= 0) {
+                        cell.style.display = 'none';
+                    } else {
+                        cell.style.display = '';
+                        cell.colSpan = activeSpan;
+                    }
+                });
+            });
+
+            // Update header triangle buttons & page pills
+            const prevBtn = document.getElementById('colPrevBtn');
+            const nextBtn = document.getElementById('colNextBtn');
+            if (prevBtn) prevBtn.disabled = (currentColPage === 0);
+            if (nextBtn) nextBtn.disabled = (currentColPage === COL_PAGES.length - 1);
+
+            document.querySelectorAll('.plan-col-pill').forEach(function (pill) {
+                const idx = parseInt(pill.getAttribute('data-col-dot') || '0', 10);
+                if (idx === currentColPage) {
+                    pill.className = 'plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 shadow-sm transition-all cursor-pointer';
+                } else {
+                    pill.className = 'plan-col-pill px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider bg-slate-800/80 text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition-all cursor-pointer';
+                }
+            });
+        }
+
+        window.setPlanColPage = function (idx) {
+            applyPlanColPage(idx);
+        };
+
+        window.shiftPlanColPage = function (delta) {
+            applyPlanColPage(currentColPage + delta);
+        };
+
+        window.dismissColNavOnboarding = function () {
+            try { localStorage.setItem(ONBOARD_KEY, '1'); } catch (e) {}
+            const banner = document.getElementById('colNavOnboarding');
+            if (banner) banner.classList.add('hidden');
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Show onboarding adaptation notification if user hasn't dismissed it
+            const banner = document.getElementById('colNavOnboarding');
+            let seen = false;
+            try { seen = localStorage.getItem(ONBOARD_KEY) === '1'; } catch (e) {}
+            if (banner && !seen) {
+                banner.classList.remove('hidden');
+            }
+
+            applyPlanColPage(0);
+
+            // Re-apply automatically if rows are dynamically inserted/reordered
+            const tbody = document.getElementById('planTableBody');
+            if (tbody && window.MutationObserver) {
+                let rafId = null;
+                const obs = new MutationObserver(function () {
+                    if (rafId) cancelAnimationFrame(rafId);
+                    rafId = requestAnimationFrame(function () {
+                        applyPlanColPage(currentColPage);
+                    });
+                });
+                obs.observe(tbody, { childList: true });
+            }
+        });
+    })();
 </script>
 @endpush
 
