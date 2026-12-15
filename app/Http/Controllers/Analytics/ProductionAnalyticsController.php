@@ -59,7 +59,81 @@ class ProductionAnalyticsController extends Controller
         };
 
         $data['jobList'] = $data['plans'] ?? collect();
+        $data['shiftLeaders'] = $this->resolveShiftLeaders($dateFrom, $dateTo, $line, $shift);
         return view('analytics.index', compact('tab', 'dateFrom', 'dateTo', 'line', 'shift', 'status', 'lines') + $data);
+    }
+
+    private function resolveShiftLeaders(?string $dateFrom, ?string $dateTo, ?string $line, ?string $shift): array
+    {
+        if (empty($line)) {
+            return [];
+        }
+
+        $normalized = strtoupper(trim(str_replace(['Line ', 'LINE ', 'Press ', 'PRESS '], '', $line)));
+
+        // Resolve job_master_ids for the selected date range, line, and shift
+        $dpQuery = DailyProduction::whereBetween('work_date', [$dateFrom, $dateTo])
+            ->whereRaw("REPLACE(REPLACE(UPPER(TRIM(`line`)), 'PRESS ', ''), 'LINE ', '') LIKE ?", ["%{$normalized}%"]);
+        if ($shift) {
+            $dpQuery->where('shift', 'like', '%' . $shift . '%');
+        }
+        $jobIds = $dpQuery->distinct()->pluck('job_master_id')->filter()->values();
+
+        // Also include jobs from ProductionPlan in case DailyProduction is not yet created
+        $planQuery = ProductionPlan::whereBetween('plan_date', [$dateFrom, $dateTo])
+            ->where('row_type', 'job')
+            ->whereRaw("REPLACE(REPLACE(UPPER(TRIM(press_name)), 'PRESS ', ''), 'LINE ', '') LIKE ?", ["%{$normalized}%"]);
+        if ($shift) {
+            $planQuery->where('shift_name', 'like', '%' . $shift . '%');
+        }
+        $planJobNumbers = $planQuery->get(['id', 'job_no', 'job_master'])->map(function ($p) {
+            $jn = trim($p->job_no ?? '');
+            $jm = trim($p->job_master ?? '');
+            return $jn ? ($jn . '-' . $p->id) : ('AUTO-' . Str::slug($jm) . '-' . $p->id);
+        })->filter()->values();
+
+        if ($planJobNumbers->isNotEmpty()) {
+            $planJobIds = JobMaster::whereIn('job_number', $planJobNumbers)->pluck('id');
+            $jobIds = $jobIds->merge($planJobIds)->unique()->values();
+        }
+
+        if ($jobIds->isEmpty()) {
+            return [];
+        }
+
+        $leaders = [];
+
+        // 1. Pull from production_sessions (primary history source per work_date)
+        $sessions = \App\Models\ProductionSession::whereIn('job_master_id', $jobIds)
+            ->whereBetween('work_date', [$dateFrom, $dateTo])
+            ->whereNotNull('started_by_name')
+            ->orderBy('start_time')
+            ->get(['started_by_name', 'started_by_role']);
+
+        foreach ($sessions as $s) {
+            $key = strtolower(trim($s->started_by_name)) . '|' . strtolower(trim((string) $s->started_by_role));
+            $leaders[$key] = [
+                'name' => $s->started_by_name,
+                'role' => $s->started_by_role,
+            ];
+        }
+
+        // 2. Fallback to job_masters.started_by_name if no session snapshot recorded
+        if (empty($leaders)) {
+            $jobs = JobMaster::whereIn('id', $jobIds)
+                ->whereNotNull('started_by_name')
+                ->get(['started_by_name', 'started_by_role']);
+
+            foreach ($jobs as $j) {
+                $key = strtolower(trim($j->started_by_name)) . '|' . strtolower(trim((string) $j->started_by_role));
+                $leaders[$key] = [
+                    'name' => $j->started_by_name,
+                    'role' => $j->started_by_role,
+                ];
+            }
+        }
+
+        return array_values($leaders);
     }
 
     private function detectShift()
