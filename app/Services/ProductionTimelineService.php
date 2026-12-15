@@ -184,7 +184,20 @@ class ProductionTimelineService
         $actualReject = $job?->dailyProduction ? (int) $job->dailyProduction->actual_reject : 0;
         $actualTotal = $actualOk + $actualRepair + $actualReject;
 
-        $hasOutputOrActivity = ($actualTotal > 0) || ($job && $job->started_at) || ($job && in_array(strtolower($job->status ?? ''), ['running', 'complete', 'completed', 'finished', 'paused']));
+        $sessionsForJob = $job
+            ? ($job->relationLoaded('productionSessions')
+                ? $job->productionSessions
+                : ProductionSession::where('job_master_id', $job->id)->orderBy('start_time')->get())
+            : collect();
+
+        $hasSessionActivity = $sessionsForJob->contains(fn ($s) => !empty($s->start_time) || (int) ($s->total_seconds ?? 0) > 0);
+        $earliestSessionStart = $sessionsForJob->whereNotNull('start_time')->min('start_time');
+        $latestSessionFinish = $sessionsForJob->whereNotNull('finish_time')->max('finish_time');
+
+        $hasOutputOrActivity = ($actualTotal > 0)
+            || ($job && $job->started_at)
+            || $hasSessionActivity
+            || ($job && in_array(strtolower($job->status ?? ''), ['running', 'complete', 'completed', 'finished', 'paused']));
 
         // Filter out empty zero-duration uncompleted events for non-running jobs
         $nonProdEvents = array_values(array_filter($nonProdEvents, function ($ev) use ($isRunning) {
@@ -217,7 +230,9 @@ class ProductionTimelineService
 
         // Determine earliest start
         $earliestEvent = !empty($nonProdEvents) ? $nonProdEvents[0]['start'] : null;
-        $jobStartedAt = $job?->started_at ? Carbon::parse($job->started_at) : null;
+        $jobStartedAt = $job?->started_at
+            ? Carbon::parse($job->started_at)
+            : ($earliestSessionStart ? Carbon::parse($earliestSessionStart) : null);
 
         if ($earliestEvent && $jobStartedAt) {
             $timelineStart = $earliestEvent < $jobStartedAt ? $earliestEvent->copy() : $jobStartedAt->copy();
@@ -237,8 +252,10 @@ class ProductionTimelineService
             }
         }
 
-        $jobFinishedAt = $job?->finished_at ? Carbon::parse($job->finished_at) : null;
-        if ($isComplete) {
+        $jobFinishedAt = $job?->finished_at
+            ? Carbon::parse($job->finished_at)
+            : ($latestSessionFinish ? Carbon::parse($latestSessionFinish) : null);
+        if ($isComplete || ($isPending && $hasSessionActivity)) {
             $timelineEnd = $jobFinishedAt ?: ($latestEventEnd ?: $now->copy());
             if ($latestEventEnd && $latestEventEnd > $timelineEnd) {
                 $timelineEnd = $latestEventEnd->copy();
