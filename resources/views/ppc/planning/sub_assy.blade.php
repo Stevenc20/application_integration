@@ -185,11 +185,11 @@
                 <h2 class="text-base font-extrabold text-slate-800">Import Excel Sub Assy</h2>
                 <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Sheet QTY PPC &middot; Line 1–14 (Shift 1 &amp; Shift 2)</p>
             </div>
-            <button type="button" onclick="closeSubAssyImportModal()" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center">
+            <button type="button" id="subAssyImportCloseBtn" onclick="closeSubAssyImportModal()" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
         </div>
-        <form action="{{ route('ppc.planning.sub_assy.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
+        <form id="subAssyImportForm" action="{{ route('ppc.planning.sub_assy.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             @csrf
             <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tanggal Plan</label>
@@ -203,11 +203,11 @@
                 <p class="text-[10px] text-slate-400 mt-1.5">Otomatis membaca sheet <strong>QTY PPC</strong>, memfilter Line 1–14 dengan qty Shift 1 / Shift 2 &gt; 0.</p>
             </div>
             <div class="flex items-center gap-2.5 pt-2">
-                <button type="button" onclick="closeSubAssyImportModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors">
+                <button type="button" id="subAssyImportCancelBtn" onclick="closeSubAssyImportModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     Batal
                 </button>
-                <button type="submit" class="flex-1 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-red-200 transition-colors">
-                    Import Sekarang
+                <button type="submit" id="subAssyImportSubmitBtn" class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-red-200 transition-colors disabled:opacity-60 disabled:cursor-not-allowed">
+                    <span>Import Sekarang</span>
                 </button>
             </div>
         </form>
@@ -228,8 +228,30 @@ function openSubAssyImportModal() {
     if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
 }
 function closeSubAssyImportModal() {
+    if (window.subAssyImporting) return;
     const m = document.getElementById('subAssyImportModal');
     if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('subAssyImportForm');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+        if (window.subAssyImporting) {
+            e.preventDefault();
+            return;
+        }
+        window.subAssyImporting = true;
+        const submitBtn = document.getElementById('subAssyImportSubmitBtn');
+        const cancelBtn = document.getElementById('subAssyImportCancelBtn');
+        const closeBtn = document.getElementById('subAssyImportCloseBtn');
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<svg class="animate-spin w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path></svg><span>Mengimport...</span>';
+        }
+        if (cancelBtn) cancelBtn.disabled = true;
+        if (closeBtn) closeBtn.disabled = true;
+    });
+});
 </script>
 @endsection

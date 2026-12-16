@@ -74,22 +74,58 @@ class SubAssyController extends Controller
 
         $planDate = Carbon::parse($request->input('plan_date'))->toDateString();
 
-        try {
-            $spreadsheet = IOFactory::load($request->file('file')->getRealPath());
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(120);
 
-            // Prioritaskan sheet "QTY PPC", fallback ke sheet aktif
-            $sheet = null;
-            foreach ($spreadsheet->getAllSheets() as $s) {
-                if (strtoupper(trim($s->getTitle())) === 'QTY PPC') {
-                    $sheet = $s;
-                    break;
+        try {
+            $filePath = $request->file('file')->getRealPath();
+            $reader = IOFactory::createReaderForFile($filePath);
+            $reader->setReadDataOnly(true);
+
+            // Hanya muat sheet "QTY PPC" saja agar hemat RAM & tidak timeout
+            $targetSheetName = null;
+            if (method_exists($reader, 'listWorksheetNames')) {
+                $sheetNames = $reader->listWorksheetNames($filePath);
+                foreach ($sheetNames as $name) {
+                    if (strtoupper(trim((string) $name)) === 'QTY PPC') {
+                        $targetSheetName = $name;
+                        break;
+                    }
+                }
+                if ($targetSheetName !== null && method_exists($reader, 'setLoadSheetsOnly')) {
+                    $reader->setLoadSheetsOnly([$targetSheetName]);
+                } elseif (!empty($sheetNames) && method_exists($reader, 'setLoadSheetsOnly')) {
+                    $reader->setLoadSheetsOnly([$sheetNames[0]]);
                 }
             }
-            if (!$sheet) {
-                $sheet = $spreadsheet->getActiveSheet();
-            }
 
-            $rows = $sheet->toArray(null, true, false, false);
+            $spreadsheet = $reader->load($filePath);
+            $sheet = $targetSheetName !== null
+                ? ($spreadsheet->getSheetByName($targetSheetName) ?? $spreadsheet->getActiveSheet())
+                : $spreadsheet->getActiveSheet();
+
+            // Baca nilai sel menggunakan cached formula value (getOldCalculatedValue) agar tidak hitung ulang formula lintas sheet
+            $rows = [];
+            $highestColIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($sheet->getHighestDataColumn());
+            $highestColIndex = min($highestColIndex, 30); // Cukup baca maks 30 kolom pertama
+            $highestRow = $sheet->getHighestDataRow();
+
+            for ($rIdx = 1; $rIdx <= $highestRow; $rIdx++) {
+                $rowVals = [];
+                for ($cIdx = 1; $cIdx <= $highestColIndex; $cIdx++) {
+                    $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($cIdx);
+                    $cell = $sheet->getCell($colLetter . $rIdx);
+                    $val = $cell->getValue();
+                    if (is_string($val) && str_starts_with($val, '=')) {
+                        $cached = $cell->getOldCalculatedValue();
+                        $val = ($cached !== null) ? $cached : $val;
+                    }
+                    $rowVals[] = $val;
+                }
+                $rows[] = $rowVals;
+            }
+            $spreadsheet->disconnectWorksheets();
+            unset($spreadsheet);
 
             // Deteksi baris header (cari kolom JOB NO DELIVERY, LINE, SIF 1, SIF 2)
             $headerIdx = null;
