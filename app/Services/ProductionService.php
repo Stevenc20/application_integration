@@ -263,27 +263,50 @@ class ProductionService
                 }
             }
 
-            $job->update(['status' => 'running']);
+            $authUser = \Illuminate\Support\Facades\Auth::user();
+            $jobUpdateData = ['status' => 'running'];
+            if ($authUser && empty($job->started_by_user_id)) {
+                $jobUpdateData['started_by_user_id'] = $authUser->id;
+                $jobUpdateData['started_by_name'] = $authUser->name;
+                $jobUpdateData['started_by_role'] = $authUser->role;
+            }
+            $job->update($jobUpdateData);
             $this->syncPlanStatus($jobId, 'running');
 
             // Synchronize status to sibling segments of the same job (across breaks)
             foreach ($siblingJobs as $sibling) {
                 if (!in_array(strtolower($sibling->status), ['complete', 'finished', 'closed', 'done'])) {
-                    $sibling->update(['status' => 'running']);
+                    $sibUpdate = ['status' => 'running'];
+                    if ($authUser && empty($sibling->started_by_user_id)) {
+                        $sibUpdate['started_by_user_id'] = $authUser->id;
+                        $sibUpdate['started_by_name'] = $authUser->name;
+                        $sibUpdate['started_by_role'] = $authUser->role;
+                    }
+                    $sibling->update($sibUpdate);
                     $this->syncPlanStatus($sibling->id, 'running');
                 }
             }
 
-            ProductionSession::firstOrCreate(
+            $session = ProductionSession::firstOrCreate(
                 [
                     'job_master_id' => $jobId,
                     'work_date' => $workDate
                 ],
                 [
                     'status' => 'running',
-                    'start_time' => now()
+                    'start_time' => now(),
+                    'started_by_user_id' => $authUser?->id,
+                    'started_by_name' => $authUser?->name,
+                    'started_by_role' => $authUser?->role,
                 ]
             );
+            if ($authUser && empty($session->started_by_user_id)) {
+                $session->update([
+                    'started_by_user_id' => $authUser->id,
+                    'started_by_name' => $authUser->name,
+                    'started_by_role' => $authUser->role,
+                ]);
+            }
             
             $now = now();
 
@@ -425,11 +448,17 @@ class ProductionService
             }
 
             // After dandori, job starts production
+            $authUser = \Illuminate\Support\Facades\Auth::user();
             $job = JobMaster::find($jobId);
             if ($job) {
                 $jobUpdate = ['status' => 'running'];
                 if (!$job->started_at) {
                     $jobUpdate['started_at'] = $now;
+                }
+                if ($authUser && empty($job->started_by_user_id)) {
+                    $jobUpdate['started_by_user_id'] = $authUser->id;
+                    $jobUpdate['started_by_name'] = $authUser->name;
+                    $jobUpdate['started_by_role'] = $authUser->role;
                 }
                 $job->update($jobUpdate);
                 $this->syncPlanStatus($jobId, 'running');
@@ -441,6 +470,11 @@ class ProductionService
             $sessionUpdate = ['status' => 'running'];
             if (!$session->start_time) {
                 $sessionUpdate['start_time'] = $now;
+            }
+            if ($authUser && empty($session->started_by_user_id)) {
+                $sessionUpdate['started_by_user_id'] = $authUser->id;
+                $sessionUpdate['started_by_name'] = $authUser->name;
+                $sessionUpdate['started_by_role'] = $authUser->role;
             }
             $session->update($sessionUpdate);
 
@@ -774,18 +808,30 @@ class ProductionService
                 ['job_master_id' => $jobId, 'work_date' => $workDate]
             );
 
+            $authUser = \Illuminate\Support\Facades\Auth::user();
             $session->total_seconds = 0;
             $session->start_time    = now();
             $session->pause_time    = null;
             $session->finish_time   = null;
             $session->status        = 'running';
+            if ($authUser) {
+                $session->started_by_user_id = $authUser->id;
+                $session->started_by_name    = $authUser->name;
+                $session->started_by_role    = $authUser->role;
+            }
             $session->save();
 
-            JobMaster::where('id', $jobId)->update([
+            $restartJobUpdate = [
                 'status'      => 'running',
                 'started_at'  => now(),
-                'finished_at' => null
-            ]);
+                'finished_at' => null,
+            ];
+            if ($authUser) {
+                $restartJobUpdate['started_by_user_id'] = $authUser->id;
+                $restartJobUpdate['started_by_name']    = $authUser->name;
+                $restartJobUpdate['started_by_role']    = $authUser->role;
+            }
+            JobMaster::where('id', $jobId)->update($restartJobUpdate);
             $this->syncPlanStatus($jobId, 'running');
 
             DailyProduction::where('job_master_id', $jobId)
