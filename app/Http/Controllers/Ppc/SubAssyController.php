@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\SubAssyPlan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -32,7 +33,7 @@ class SubAssyController extends Controller
         }
 
         if ($activeTab === 'shift_1') {
-            $items = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
                     $clone->total = (int) $r->shift_1_qty;
@@ -40,7 +41,7 @@ class SubAssyController extends Controller
                 })
                 ->values();
         } elseif ($activeTab === 'shift_2') {
-            $items = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
                     $clone->total = (int) $r->shift_2_qty;
@@ -49,10 +50,23 @@ class SubAssyController extends Controller
                 ->values();
         } elseif (preg_match('/^line_(\d+)$/', $activeTab, $m)) {
             $lineNo = (int) $m[1];
-            $items = $allRows->where('line_number', $lineNo)->values();
+            $filtered = $allRows->where('line_number', $lineNo)->values();
         } else {
-            $items = $allRows->values();
+            $filtered = $allRows->values();
         }
+
+        $perPage = 20;
+        $page = max(1, (int) $request->get('page', 1));
+        $items = new LengthAwarePaginator(
+            $filtered->forPage($page, $perPage)->values(),
+            $filtered->count(),
+            $perPage,
+            $page,
+            [
+                'path' => $request->url(),
+                'query' => $request->query(),
+            ]
+        );
 
         return view('ppc.planning.sub_assy', compact(
             'selectedDate',
@@ -63,6 +77,50 @@ class SubAssyController extends Controller
             'lineCounts',
             'items'
         ));
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $request->validate([
+            'tab' => 'required|in:shift_1,shift_2',
+            'total' => 'nullable|integer|min:0',
+            'keterangan' => 'nullable|string|max:1000',
+        ]);
+
+        $plan = SubAssyPlan::findOrFail($id);
+        $tab = $request->input('tab');
+
+        if ($request->has('total')) {
+            $val = (int) $request->input('total', 0);
+            if ($tab === 'shift_1') {
+                $plan->shift_1_qty = $val;
+            } else {
+                $plan->shift_2_qty = $val;
+            }
+            $plan->total = (int) $plan->shift_1_qty + (int) $plan->shift_2_qty;
+        }
+
+        if ($request->has('keterangan')) {
+            $ket = trim((string) $request->input('keterangan', ''));
+            $plan->keterangan = $ket !== '' ? $ket : null;
+        }
+
+        $plan->save();
+
+        $dateStr = $plan->plan_date instanceof Carbon ? $plan->plan_date->toDateString() : (string) $plan->plan_date;
+        $totals = SubAssyPlan::whereDate('plan_date', $dateStr)
+            ->selectRaw('COALESCE(SUM(shift_1_qty), 0) as s1, COALESCE(SUM(shift_2_qty), 0) as s2')
+            ->first();
+
+        $s1 = (int) ($totals->s1 ?? 0);
+        $s2 = (int) ($totals->s2 ?? 0);
+
+        return response()->json([
+            'ok' => true,
+            'total_shift_1' => $s1,
+            'total_shift_2' => $s2,
+            'total_combined' => $s1 + $s2,
+        ]);
     }
 
     public function import(Request $request)

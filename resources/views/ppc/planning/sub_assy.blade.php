@@ -52,7 +52,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500">Total Shift 1</p>
             <div class="mt-1.5 flex items-baseline gap-1.5">
-                <span class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift1, 0, ',', '.') }}</span>
+                <span id="summaryTotalShift1" class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift1, 0, ',', '.') }}</span>
                 <span class="text-xs font-semibold text-slate-400">pcs</span>
             </div>
         </div>
@@ -60,7 +60,7 @@
         <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-sm">
             <p class="text-[11px] font-semibold text-slate-500">Total Shift 2</p>
             <div class="mt-1.5 flex items-baseline gap-1.5">
-                <span class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift2, 0, ',', '.') }}</span>
+                <span id="summaryTotalShift2" class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift2, 0, ',', '.') }}</span>
                 <span class="text-xs font-semibold text-slate-400">pcs</span>
             </div>
         </div>
@@ -68,7 +68,7 @@
         <div class="bg-red-50/70 rounded-2xl border border-red-200 px-5 py-4 shadow-sm">
             <p class="text-[11px] font-semibold text-red-600">Total (Shift 1 + Shift 2)</p>
             <div class="mt-1.5 flex items-baseline gap-1.5">
-                <span class="text-2xl font-black text-red-600 tracking-tight">{{ number_format($totalCombined, 0, ',', '.') }}</span>
+                <span id="summaryTotalCombined" class="text-2xl font-black text-red-600 tracking-tight">{{ number_format($totalCombined, 0, ',', '.') }}</span>
                 <span class="text-xs font-semibold text-red-400">pcs</span>
             </div>
         </div>
@@ -109,7 +109,7 @@
                     onclick="selectSubAssyTab('{{ $tab['key'] }}')"
                     class="sub-assy-tab sa-tab focus:outline-none {{ str_starts_with($tab['key'], 'shift') ? 'is-shift' : 'is-line' }} {{ $isActive ? 'is-active' : '' }}">
                     <span>{{ str_starts_with($tab['key'], 'line') ? 'L' . $tab['label'] : $tab['label'] }}</span>
-                    <span class="sa-badge">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                    <span class="sa-badge" id="tabBadge-{{ $tab['key'] }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
                 </button>
             @endforeach
         </div>
@@ -149,7 +149,7 @@
                     <tbody class="divide-y divide-slate-100">
                         @forelse($items as $idx => $row)
                             <tr class="hover:bg-slate-50/70 transition-colors">
-                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
                                 <td class="px-3 py-2.5 text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $row->job_no_delivery ?? '-' }}</td>
                                 <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($row->total ?? $row->qty_day ?? 0, 0, ',', '.') }}</td>
                                 <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->mc ?? '-' }}</td>
@@ -190,27 +190,49 @@
                         <tr class="border-b border-slate-200 bg-slate-50/70">
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
                             <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">JOB NO DELIVERY</th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60 w-28">Total</th>
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/80 w-32" title="Klik angka untuk mengedit Total">
+                                <span class="inline-flex items-center gap-1">
+                                    <span>Total</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>
+                                </span>
+                            </th>
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/PLT</th>
                             <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">CUSTOMER</th>
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">STOCK</th>
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/DAY</th>
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-32">STRANGE STOCK</th>
-                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">KETERANGAN</th>
+                            <th class="px-4 py-3 text-left text-[10px] font-bold text-amber-700 uppercase tracking-wider bg-amber-50/70 min-w-[180px]" title="Klik untuk mengedit Keterangan">
+                                <span class="inline-flex items-center gap-1">
+                                    <span>KETERANGAN</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>
+                                </span>
+                            </th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($items as $idx => $row)
                             <tr class="hover:bg-slate-50/70 transition-colors">
-                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
+                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
                                 <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">{{ $row->job_no_delivery ?? '-' }}</td>
-                                <td class="px-4 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ $row->total ?? 0 }}</td>
+                                <td class="px-2 py-1.5 text-center bg-red-50/40">
+                                    <input type="number" min="0" value="{{ (int) ($row->total ?? 0) }}"
+                                        data-id="{{ $row->id }}" data-field="total" data-orig="{{ (int) ($row->total ?? 0) }}"
+                                        onblur="saveSubAssyInline(this)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-24 text-center text-xs font-extrabold text-slate-800 bg-white/80 hover:bg-white focus:bg-white border border-dashed border-red-300 focus:border-red-500 rounded-lg px-2 py-1 outline-none transition-all">
+                                </td>
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_plt ?? 0 }}</td>
                                 <td class="px-4 py-2.5 text-xs font-medium text-slate-600">{{ $row->customer ?? '-' }}</td>
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->stock ?? 0 }}</td>
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_day ?? 0 }}</td>
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->strange_stock ?? '-' }}</td>
-                                <td class="px-4 py-2.5 text-xs font-medium text-slate-500">{{ $row->keterangan ?? '-' }}</td>
+                                <td class="px-2 py-1.5 bg-amber-50/30">
+                                    <input type="text" value="{{ $row->keterangan ?? '' }}" placeholder="Tambah keterangan..."
+                                        data-id="{{ $row->id }}" data-field="keterangan" data-orig="{{ $row->keterangan ?? '' }}"
+                                        onblur="saveSubAssyInline(this)"
+                                        onkeydown="if(event.key==='Enter'){this.blur();}"
+                                        class="w-full text-xs font-medium text-slate-700 placeholder:text-slate-300 bg-white/80 hover:bg-white focus:bg-white border border-dashed border-amber-300 focus:border-amber-500 rounded-lg px-2.5 py-1 outline-none transition-all">
+                                </td>
                             </tr>
                         @empty
                             <tr>
@@ -234,12 +256,30 @@
 
             {{-- Table Footer --}}
             <div class="px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-                <span>Menampilkan {{ $items->count() }} item</span>
-                <div class="flex items-center gap-1.5 font-semibold">
-                    <span class="px-2 py-1 rounded text-slate-300">&lsaquo;</span>
-                    <span class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-700">1</span>
-                    <span class="px-2 py-1 rounded text-slate-300">&rsaquo;</span>
+                <span>Menampilkan {{ $items->count() }} dari {{ $items->total() }} item</span>
+                @if($items->total() > 20)
+                <div class="flex items-center gap-1 font-semibold">
+                    @if($items->onFirstPage())
+                        <span class="px-2 py-1 rounded text-slate-300 cursor-not-allowed">&lsaquo;</span>
+                    @else
+                        <a href="{{ $items->previousPageUrl() }}" class="px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">&lsaquo;</a>
+                    @endif
+
+                    @for($p = 1; $p <= $items->lastPage(); $p++)
+                        @if($p === $items->currentPage())
+                            <span class="px-2.5 py-1 rounded bg-red-600 text-white font-bold">{{ $p }}</span>
+                        @else
+                            <a href="{{ $items->url($p) }}" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">{{ $p }}</a>
+                        @endif
+                    @endfor
+
+                    @if($items->hasMorePages())
+                        <a href="{{ $items->nextPageUrl() }}" class="px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">&rsaquo;</a>
+                    @else
+                        <span class="px-2 py-1 rounded text-slate-300 cursor-not-allowed">&rsaquo;</span>
+                    @endif
                 </div>
+                @endif
             </div>
         </div>
     </div>
@@ -308,7 +348,58 @@
 function selectSubAssyTab(tabKey) {
     const url = new URL(window.location.href);
     url.searchParams.set('tab', tabKey);
+    url.searchParams.delete('page');
     window.location.href = url.toString();
+}
+
+async function saveSubAssyInline(input) {
+    const val = input.value;
+    if (val === input.dataset.orig) return;
+
+    const id = input.dataset.id;
+    const field = input.dataset.field;
+    const activeTab = @json($activeTab);
+    const url = @json(url('/ppc/planning/sub-assy')) + '/' + id;
+
+    const payload = { tab: activeTab };
+    payload[field] = field === 'total' ? Math.max(0, parseInt(val || '0', 10)) : val;
+
+    input.disabled = true;
+    try {
+        const res = await fetch(url, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            },
+            body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('Gagal menyimpan');
+        const data = await res.json();
+        input.dataset.orig = String(payload[field]);
+
+        // Flash border hijau tanda tersimpan
+        input.classList.add('!border-emerald-500', '!bg-emerald-50');
+        setTimeout(() => input.classList.remove('!border-emerald-500', '!bg-emerald-50'), 900);
+
+        const fmt = n => Number(n || 0).toLocaleString('id-ID');
+        const s1El = document.getElementById('summaryTotalShift1');
+        const s2El = document.getElementById('summaryTotalShift2');
+        const scEl = document.getElementById('summaryTotalCombined');
+        const b1El = document.getElementById('tabBadge-shift_1');
+        const b2El = document.getElementById('tabBadge-shift_2');
+        if (s1El) s1El.textContent = fmt(data.total_shift_1);
+        if (s2El) s2El.textContent = fmt(data.total_shift_2);
+        if (scEl) scEl.textContent = fmt(data.total_combined);
+        if (b1El) b1El.textContent = fmt(data.total_shift_1);
+        if (b2El) b2El.textContent = fmt(data.total_shift_2);
+    } catch (e) {
+        input.value = input.dataset.orig;
+        alert('Gagal menyimpan perubahan: ' + e.message);
+    } finally {
+        input.disabled = false;
+    }
 }
 
 function openSubAssyImportModal() {
