@@ -260,12 +260,29 @@ async function loadPareto() {
         <th class="py-0.5 pr-1">#</th><th class="py-0.5 pr-1">Item</th><th class="py-0.5 pr-1 text-right">${valueLabel}</th><th class="py-0.5 pr-1 text-right">%</th><th class="py-0.5 pr-1 text-right">Cum</th>
     </tr></thead><tbody>`;
     items.forEach((item, i) => {
-        listHtml += `<tr class="border-b border-slate-100">
-            <td class="py-0.5 pr-1 font-bold text-slate-400">${i + 1}</td>
-            <td class="py-0.5 pr-1 font-medium text-slate-700">${item[labelKey]}</td>
-            <td class="py-0.5 pr-1 font-bold text-slate-800 text-right">${item[valueKey]}</td>
-            <td class="py-0.5 pr-1 text-slate-600 text-right">${item.pct}%</td>
-            <td class="py-0.5 pr-1 text-slate-400 text-right">${item.cumulative}%</td>
+        const reasons = Array.isArray(item.reasons) ? item.reasons : [];
+        let reasonHtml = '';
+        if (type !== 'defect' && reasons.length > 0) {
+            reasonHtml = `<div class="mt-1 space-y-0.5 pl-2 border-l-2 border-slate-200">` +
+                reasons.map(r => {
+                    const prob = String(r.problem || '(Belum ada keterangan)').replace(/</g, '&lt;');
+                    const cause = r.penyebab ? ` <span class="text-slate-400">— ${String(r.penyebab).replace(/</g, '&lt;')}</span>` : '';
+                    return `<div class="text-[10px] leading-tight text-slate-500 flex items-center justify-between gap-2">
+                        <span class="truncate" title="${prob}">${prob}${cause}</span>
+                        <span class="shrink-0 font-semibold text-slate-400">${r.occurrences}x · ${r.minutes}m</span>
+                    </div>`;
+                }).join('') +
+                `</div>`;
+        }
+        listHtml += `<tr class="border-b border-slate-100 align-top">
+            <td class="py-1.5 pr-1 font-bold text-slate-400">${i + 1}</td>
+            <td class="py-1.5 pr-2 font-medium text-slate-700">
+                <div>${item[labelKey]}</div>
+                ${reasonHtml}
+            </td>
+            <td class="py-1.5 pr-1 font-bold text-slate-800 text-right whitespace-nowrap">${item[valueKey]}</td>
+            <td class="py-1.5 pr-1 text-slate-600 text-right whitespace-nowrap">${item.pct}%</td>
+            <td class="py-1.5 pr-1 text-slate-400 text-right whitespace-nowrap">${item.cumulative}%</td>
         </tr>`;
     });
     listHtml += '</tbody></table>';

@@ -239,6 +239,36 @@ class DataMiningService
         $categories = [];
         $runningSum = 0;
 
+        $reasonsByCat = [];
+        if ($type !== 'defect') {
+            $reasonRows = DB::table('downtimes')
+                ->select(
+                    DB::raw('UPPER(COALESCE(NULLIF(jenis_downtime, ""), "Lainnya")) as category'),
+                    DB::raw('TRIM(COALESCE(problem, "")) as problem'),
+                    DB::raw('TRIM(COALESCE(penyebab, "")) as penyebab'),
+                    DB::raw('COUNT(*) as occurrences'),
+                    DB::raw('ROUND(SUM(duration_seconds) / 60.0, 1) as minutes')
+                )
+                ->whereDate('start_time', '>=', $startDate)
+                ->whereNotIn('jenis_downtime', ['dandori', 'idle', 'idle time', 'break time'])
+                ->groupBy('category', 'problem', 'penyebab')
+                ->orderByDesc('minutes')
+                ->get();
+
+            foreach ($reasonRows as $rr) {
+                $catKey = strtoupper((string) $rr->category);
+                $reasonsByCat[$catKey] ??= [];
+                if (count($reasonsByCat[$catKey]) < 5) {
+                    $reasonsByCat[$catKey][] = [
+                        'problem' => $rr->problem !== '' ? $rr->problem : '(Belum ada keterangan)',
+                        'penyebab' => $rr->penyebab !== '' ? $rr->penyebab : null,
+                        'occurrences' => (int) $rr->occurrences,
+                        'minutes' => (float) $rr->minutes,
+                    ];
+                }
+            }
+        }
+
         foreach ($rows as $row) {
             $val = (float) $row->total;
             if ($val <= 0) continue;
@@ -265,6 +295,7 @@ class DataMiningService
                     'total_minutes' => $val,
                     'pct' => $pct,
                     'cumulative' => $cumPct,
+                    'reasons' => $reasonsByCat[$catLabel] ?? [],
                 ];
             }
 
