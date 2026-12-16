@@ -182,7 +182,7 @@ class DataMiningService
 
         // 4. CT Actual Abnormality (< 5.7 sec/pcs — di bawah batas fisik stamping/robot)
         $ctAnomalies = [];
-        $ctRows = DailyProduction::with(['jobMaster.productionPlan'])
+        $ctRows = DailyProduction::with('jobMaster')
             ->whereDate('work_date', '>=', $startDate)
             ->where('actual_ok', '>', 0)
             ->where('runtime_seconds', '>', 0)
@@ -193,7 +193,7 @@ class DataMiningService
             $ctActual = round(((float) $r->runtime_seconds) / ((float) $r->actual_ok), 2);
             if ($ctActual > 0 && $ctActual < 5.7) {
                 $job = $r->jobMaster;
-                $plan = $job?->productionPlan;
+                $plan = $job?->production_plan;
                 $itemName = $job?->job_name ?: ($job?->job_number ?: '-');
                 $planStart = $plan?->start_time ? substr((string) $plan->start_time, 0, 5) : ($job?->plan_start ? Carbon::parse($job->plan_start)->format('H:i') : '-');
                 $planFinish = $plan?->finish_time ? substr((string) $plan->finish_time, 0, 5) : ($job?->plan_end ? Carbon::parse($job->plan_end)->format('H:i') : '-');

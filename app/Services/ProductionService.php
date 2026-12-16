@@ -670,7 +670,7 @@ class ProductionService
                 if ($ctActual > 0 && $ctActual < 5.7) {
                     $notifCacheKey = 'ct_abnormal_notified_' . $jobId . '_' . $workDate;
                     if (\Illuminate\Support\Facades\Cache::add($notifCacheKey, true, now()->addHours(18))) {
-                        $planObj = $job?->productionPlan;
+                        $planObj = $job?->production_plan;
                         $pStart = $planObj?->start_time ? substr((string) $planObj->start_time, 0, 5) : ($job?->plan_start ? Carbon::parse($job->plan_start)->format('H:i') : '-');
                         $pFin = $planObj?->finish_time ? substr((string) $planObj->finish_time, 0, 5) : ($job?->plan_end ? Carbon::parse($job->plan_end)->format('H:i') : '-');
                         $aStart = $job?->started_at ? Carbon::parse($job->started_at)->format('H:i') : '-';
