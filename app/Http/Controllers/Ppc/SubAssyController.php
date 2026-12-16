@@ -70,9 +70,11 @@ class SubAssyController extends Controller
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:20480',
             'plan_date' => 'required|date',
+            'import_mode' => 'nullable|in:qty_only,all',
         ]);
 
         $planDate = Carbon::parse($request->input('plan_date'))->toDateString();
+        $importMode = $request->input('import_mode', 'qty_only');
 
         @ini_set('memory_limit', '512M');
         @set_time_limit(120);

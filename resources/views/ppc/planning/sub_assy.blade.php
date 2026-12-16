@@ -115,8 +115,76 @@
         </div>
 
         {{-- Table Card (Directly attached under active tab) --}}
+        @php $isLineTab = str_starts_with($activeTab, 'line_'); @endphp
         <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
             <div class="overflow-x-auto">
+                @if($isLineTab)
+                <table class="min-w-full border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 bg-slate-50/70">
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-10">NO</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">ITEM</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60 whitespace-nowrap">QTY DAY</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MC</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">TOTAL SPOT</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">ACTUAL SPOT<br>COUNTER MESIN</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">CT SEC</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">ADD PROCESS</th>
+                            <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">TPT</th>
+                            <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MP</th>
+                            <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">PLAN</th>
+                            <th colspan="4" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">ACTUAL</th>
+                        </tr>
+                        <tr class="border-b border-slate-200 bg-slate-50/70">
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">MNT</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">JAM</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">START</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">FINISH</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">START</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">FINISH</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">TPT</th>
+                            <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">QTY</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @forelse($items as $idx => $row)
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
+                                <td class="px-3 py-2.5 text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $row->job_no_delivery ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($row->total ?? $row->qty_day ?? 0, 0, ',', '.') }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->mc ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600 whitespace-nowrap">{{ $row->total_spot ?? $row->customer ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->actual_spot ?? 0 }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->ct_sec ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->add_process ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->tpt_mnt ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->tpt_jam ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->mp ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->plan_start ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->plan_finish ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_start ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_finish ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_tpt ?? '-' }}</td>
+                                <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_qty ?? '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="17" class="px-6 py-16 text-center">
+                                    <div class="flex flex-col items-center justify-center gap-2.5">
+                                        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                            </svg>
+                                        </div>
+                                        <p class="text-sm font-bold text-slate-500">Belum ada data untuk Line ini</p>
+                                        <p class="text-xs text-slate-400">Import file Excel melalui tombol <span class="font-semibold text-red-600">Import</span>.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+                @else
                 <table class="min-w-full border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/70">
@@ -161,6 +229,7 @@
                         @endforelse
                     </tbody>
                 </table>
+                @endif
             </div>
 
             {{-- Table Footer --}}
@@ -197,10 +266,29 @@
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none">
             </div>
             <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mode Import</label>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="import_mode" value="qty_only" checked class="peer sr-only">
+                        <div class="px-3 py-2.5 rounded-xl border border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50/60 transition-all">
+                            <p class="text-xs font-extrabold text-slate-700 peer-checked:text-red-600">QTY Saja</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Sheet QTY PPC (Shift 1 &amp; 2)</p>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="import_mode" value="all" class="peer sr-only">
+                        <div class="px-3 py-2.5 rounded-xl border border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50/60 transition-all">
+                            <p class="text-xs font-extrabold text-slate-700 peer-checked:text-red-600">Semua</p>
+                            <p class="text-[10px] text-slate-400 mt-0.5">QTY + Schedule Line 1–14</p>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">File Excel (.xlsx / .xls / .csv)</label>
                 <input type="file" name="file" accept=".xlsx,.xls,.csv" required
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-600 hover:file:bg-red-100 cursor-pointer">
-                <p class="text-[10px] text-slate-400 mt-1.5">Otomatis membaca sheet <strong>QTY PPC</strong>, memfilter Line 1–14 dengan qty Shift 1 / Shift 2 &gt; 0.</p>
+                <p class="text-[10px] text-slate-400 mt-1.5">Otomatis membaca sheet <strong>QTY PPC</strong> untuk acuan Shift 1 &amp; Shift 2 (Line 1–14).</p>
             </div>
             <div class="flex items-center gap-2.5 pt-2">
                 <button type="button" id="subAssyImportCancelBtn" onclick="closeSubAssyImportModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
