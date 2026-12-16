@@ -75,6 +75,7 @@
                 <option value="efficiency">Efficiency</option>
                 <option value="reject">Reject</option>
                 <option value="downtime">Downtime</option>
+                <option value="ct_actual">CT Actual (&lt; 5.7s)</option>
             </select>
             <select id="anomalyDays" class="px-2 py-1 border border-slate-200 rounded-lg text-xs font-medium text-slate-600 bg-white">
                 <option value="7">7H</option>
@@ -226,6 +227,7 @@ async function loadAnomaly() {
     if (metric === 'all' || metric === 'efficiency') all = all.concat(data.anomalies?.efficiency || []);
     if (metric === 'all' || metric === 'reject') all = all.concat(data.anomalies?.reject || []);
     if (metric === 'all' || metric === 'downtime') all = all.concat(data.anomalies?.downtime || []);
+    if (metric === 'all' || metric === 'ct_actual') all = all.concat(data.anomalies?.ct_actual || []);
 
     document.getElementById('anomalyCount').textContent = all.length + ' anomalies';
     if (all.length === 0) {
@@ -235,14 +237,24 @@ async function loadAnomaly() {
     let html = '';
     all.forEach(a => {
         const cls = a.status === 'anomali_negatif' ? 'bg-red-50' : 'bg-orange-50';
+        const badgeCls = a.metric === 'efficiency'
+            ? 'bg-blue-100 text-blue-700'
+            : a.metric === 'reject'
+                ? 'bg-red-100 text-red-700'
+                : a.metric === 'ct_actual'
+                    ? 'bg-rose-100 text-rose-700'
+                    : 'bg-purple-100 text-purple-700';
+        const metricLabel = a.metric === 'ct_actual' ? 'CT < 5.7s' : a.metric;
+        const zDisp = typeof a.z_score === 'number' ? a.z_score : (a.z_score || '-');
+        const zCls = (a.metric === 'ct_actual' || (typeof a.z_score === 'number' && Math.abs(a.z_score) >= 3)) ? 'text-red-600 font-bold' : 'text-orange-600';
         html += `<tr class="anomaly-row ${cls} border-b border-slate-100">
-            <td class="py-2 pr-3 font-medium text-slate-700">${a.date}</td>
-            <td class="py-2 pr-3 text-slate-600">${a.line || '-'}</td>
-            <td class="py-2 pr-3 text-slate-600">${a.shift || '-'}</td>
-            <td class="py-2 pr-3"><span class="dm-badge ${a.metric === 'efficiency' ? 'bg-blue-100 text-blue-700' : a.metric === 'reject' ? 'bg-red-100 text-red-700' : 'bg-purple-100 text-purple-700'}">${a.metric}</span></td>
-            <td class="py-2 pr-3 font-bold text-slate-800">${a.value}</td>
-            <td class="py-2 pr-3 font-mono ${Math.abs(a.z_score) >= 3 ? 'text-red-600 font-bold' : 'text-orange-600'}">${a.z_score}</td>
-            <td class="py-2 pr-3 text-slate-500 text-xs">${a.detail}</td>
+            <td class="py-2 pr-3 font-medium text-slate-700 whitespace-nowrap">${a.date}</td>
+            <td class="py-2 pr-3 text-slate-600 whitespace-nowrap">${a.line || '-'}</td>
+            <td class="py-2 pr-3 text-slate-600 whitespace-nowrap">${a.shift || '-'}</td>
+            <td class="py-2 pr-3 whitespace-nowrap"><span class="dm-badge ${badgeCls}">${metricLabel}</span></td>
+            <td class="py-2 pr-3 font-bold text-slate-800 whitespace-nowrap">${a.value}</td>
+            <td class="py-2 pr-3 font-mono whitespace-nowrap ${zCls}">${zDisp}</td>
+            <td class="py-2 pr-3 text-slate-600 text-xs">${a.detail}</td>
         </tr>`;
     });
     document.getElementById('anomalyTableBody').innerHTML = html;

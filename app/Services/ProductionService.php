@@ -661,6 +661,36 @@ class ProductionService
                 'job_master_id' => $jobId,
                 'work_date' => $workDate
             ]);
+
+            // Trigger notifikasi CT Actual Abnormality (< 5.7s) ke Supervisor/Admin (maks 1x per job per hari)
+            $currRuntimeSec = (float) ($daily->runtime_seconds ?: $this->calculateRuntime($jobId));
+            $currOkTotal = (int) $daily->actual_ok + (int) ($data['ok_qty'] ?? 0);
+            if ($currOkTotal > 0 && $currRuntimeSec > 0) {
+                $ctActual = round($currRuntimeSec / $currOkTotal, 2);
+                if ($ctActual > 0 && $ctActual < 5.7) {
+                    $notifCacheKey = 'ct_abnormal_notified_' . $jobId . '_' . $workDate;
+                    if (\Illuminate\Support\Facades\Cache::add($notifCacheKey, true, now()->addHours(18))) {
+                        $planObj = $job?->productionPlan;
+                        $pStart = $planObj?->start_time ? substr((string) $planObj->start_time, 0, 5) : ($job?->plan_start ? Carbon::parse($job->plan_start)->format('H:i') : '-');
+                        $pFin = $planObj?->finish_time ? substr((string) $planObj->finish_time, 0, 5) : ($job?->plan_end ? Carbon::parse($job->plan_end)->format('H:i') : '-');
+                        $aStart = $job?->started_at ? Carbon::parse($job->started_at)->format('H:i') : '-';
+                        $aFin = $job?->finished_at ? Carbon::parse($job->finished_at)->format('H:i') : now()->format('H:i');
+
+                        $recipients = \App\Models\User::whereIn('role', ['supervisor', 'spv', 'admin', 'superadmin'])->get();
+                        foreach ($recipients as $recipient) {
+                            $recipient->notify(new \App\Notifications\CtAbnormalityNotification(
+                                line: (string) ($job?->line ?? '-'),
+                                itemName: (string) ($job?->job_name ?: ($job?->job_number ?: '-')),
+                                ctActual: $ctActual,
+                                actualOk: $currOkTotal,
+                                planWindow: "{$pStart}-{$pFin}",
+                                actualWindow: "{$aStart}-{$aFin}",
+                                workDate: (string) $workDate
+                            ));
+                        }
+                    }
+                }
+            }
             
             [$logStart, $logEnd] = $this->productionLogWindow($jobId, $workDate);
 

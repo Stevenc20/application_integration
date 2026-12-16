@@ -180,11 +180,48 @@ class DataMiningService
             ]
         );
 
+        // 4. CT Actual Abnormality (< 5.7 sec/pcs — di bawah batas fisik stamping/robot)
+        $ctAnomalies = [];
+        $ctRows = DailyProduction::with(['jobMaster.productionPlan'])
+            ->whereDate('work_date', '>=', $startDate)
+            ->where('actual_ok', '>', 0)
+            ->where('runtime_seconds', '>', 0)
+            ->orderByDesc('work_date')
+            ->get();
+
+        foreach ($ctRows as $r) {
+            $ctActual = round(((float) $r->runtime_seconds) / ((float) $r->actual_ok), 2);
+            if ($ctActual > 0 && $ctActual < 5.7) {
+                $job = $r->jobMaster;
+                $plan = $job?->productionPlan;
+                $itemName = $job?->job_name ?: ($job?->job_number ?: '-');
+                $planStart = $plan?->start_time ? substr((string) $plan->start_time, 0, 5) : ($job?->plan_start ? Carbon::parse($job->plan_start)->format('H:i') : '-');
+                $planFinish = $plan?->finish_time ? substr((string) $plan->finish_time, 0, 5) : ($job?->plan_end ? Carbon::parse($job->plan_end)->format('H:i') : '-');
+                $actStart = $job?->started_at ? Carbon::parse($job->started_at)->format('H:i') : '-';
+                $actFinish = $job?->finished_at ? Carbon::parse($job->finished_at)->format('H:i') : 'Berjalan';
+
+                $ctAnomalies[] = [
+                    'date' => $r->work_date instanceof Carbon ? $r->work_date->toDateString() : (string) $r->work_date,
+                    'line' => $r->line ?? $job?->line ?? '-',
+                    'shift' => $r->shift ?? '-',
+                    'item_name' => $itemName,
+                    'metric' => 'ct_actual',
+                    'value' => $ctActual . 's',
+                    'z_score' => '< 5.7s',
+                    'status' => 'anomali_negatif',
+                    'plan_time' => "{$planStart} - {$planFinish}",
+                    'actual_time' => "{$actStart} - {$actFinish}",
+                    'detail' => "Item: {$itemName} | Plan: {$planStart}-{$planFinish} | Actual: {$actStart}-{$actFinish} | OK: {$r->actual_ok} pcs",
+                ];
+            }
+        }
+
         return [
             'anomalies' => [
                 'efficiency' => $effAnomalies,
                 'reject'     => $rejectAnomalies,
                 'downtime'   => $dtAnomalies,
+                'ct_actual'  => $ctAnomalies,
             ],
         ];
     }
