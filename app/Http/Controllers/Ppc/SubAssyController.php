@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Ppc;
 
 use App\Http\Controllers\Controller;
+use App\Models\SubAssyPlan;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class SubAssyController extends Controller
 {
@@ -13,17 +17,42 @@ class SubAssyController extends Controller
         $selectedDate = $request->get('date', Carbon::now()->toDateString());
         $activeTab = $request->get('tab', 'shift_1');
 
-        // Posisi awal belum ada data (akan terisi setelah fitur Import Excel Sub Assy diaktifkan)
-        $totalShift1 = 0;
-        $totalShift2 = 0;
+        $allRows = SubAssyPlan::whereDate('plan_date', $selectedDate)
+            ->orderBy('row_no')
+            ->orderBy('id')
+            ->get();
+
+        $totalShift1 = (int) $allRows->sum('shift_1_qty');
+        $totalShift2 = (int) $allRows->sum('shift_2_qty');
         $totalCombined = $totalShift1 + $totalShift2;
 
         $lineCounts = [];
         for ($i = 1; $i <= 14; $i++) {
-            $lineCounts[$i] = 0;
+            $lineCounts[$i] = (int) $allRows->where('line_number', $i)->sum('total');
         }
 
-        $items = collect([]);
+        if ($activeTab === 'shift_1') {
+            $items = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0)
+                ->map(function ($r) {
+                    $clone = clone $r;
+                    $clone->total = (int) $r->shift_1_qty;
+                    return $clone;
+                })
+                ->values();
+        } elseif ($activeTab === 'shift_2') {
+            $items = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
+                ->map(function ($r) {
+                    $clone = clone $r;
+                    $clone->total = (int) $r->shift_2_qty;
+                    return $clone;
+                })
+                ->values();
+        } elseif (preg_match('/^line_(\d+)$/', $activeTab, $m)) {
+            $lineNo = (int) $m[1];
+            $items = $allRows->where('line_number', $lineNo)->values();
+        } else {
+            $items = $allRows->values();
+        }
 
         return view('ppc.planning.sub_assy', compact(
             'selectedDate',
@@ -34,5 +63,179 @@ class SubAssyController extends Controller
             'lineCounts',
             'items'
         ));
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:20480',
+            'plan_date' => 'required|date',
+        ]);
+
+        $planDate = Carbon::parse($request->input('plan_date'))->toDateString();
+
+        try {
+            $spreadsheet = IOFactory::load($request->file('file')->getRealPath());
+
+            // Prioritaskan sheet "QTY PPC", fallback ke sheet aktif
+            $sheet = null;
+            foreach ($spreadsheet->getAllSheets() as $s) {
+                if (strtoupper(trim($s->getTitle())) === 'QTY PPC') {
+                    $sheet = $s;
+                    break;
+                }
+            }
+            if (!$sheet) {
+                $sheet = $spreadsheet->getActiveSheet();
+            }
+
+            $rows = $sheet->toArray(null, true, false, false);
+
+            // Deteksi baris header (cari kolom JOB NO DELIVERY, LINE, SIF 1, SIF 2)
+            $headerIdx = null;
+            $colMap = [];
+            $maxScan = min(20, count($rows));
+
+            for ($i = 0; $i < $maxScan; $i++) {
+                $row = $rows[$i] ?? [];
+                $normalized = array_map(fn ($v) => strtoupper(preg_replace('/\s+/', ' ', trim((string) $v))), $row);
+
+                $jobCol = null;
+                $lineCol = null;
+                $sif1Col = null;
+                $sif2Col = null;
+
+                foreach ($normalized as $colIdx => $val) {
+                    if ($val === '') continue;
+                    if (str_contains($val, 'JOB NO')) $jobCol = $colIdx;
+                    elseif ($val === 'LINE') $lineCol = $colIdx;
+                    elseif (preg_match('/^(SIF|SHIFT)\s*1$/', $val)) $sif1Col = $colIdx;
+                    elseif (preg_match('/^(SIF|SHIFT)\s*2$/', $val)) $sif2Col = $colIdx;
+                }
+
+                if ($jobCol !== null && $lineCol !== null && ($sif1Col !== null || $sif2Col !== null)) {
+                    $headerIdx = $i;
+                    $colMap = [
+                        'no' => null,
+                        'job' => $jobCol,
+                        'line' => $lineCol,
+                        'sif1' => $sif1Col,
+                        'sif2' => $sif2Col,
+                        'total' => null,
+                        'qty_plt' => null,
+                        'customer' => null,
+                        'stock' => null,
+                        'qty_day' => null,
+                        'strange_stock' => null,
+                        'ket' => null,
+                    ];
+
+                    foreach ($normalized as $colIdx => $val) {
+                        if ($val === 'NO') $colMap['no'] = $colIdx;
+                        elseif ($val === 'TOTAL') $colMap['total'] = $colIdx;
+                        elseif (str_contains($val, 'QTY') && str_contains($val, 'PLT')) $colMap['qty_plt'] = $colIdx;
+                        elseif ($val === 'CUSTOMER') $colMap['customer'] = $colIdx;
+                        elseif ($val === 'STOCK') $colMap['stock'] = $colIdx;
+                        elseif (str_contains($val, 'QTY') && str_contains($val, 'DAY')) $colMap['qty_day'] = $colIdx;
+                        elseif (str_contains($val, 'STRANGE')) $colMap['strange_stock'] = $colIdx;
+                        elseif ($val === 'KET' || str_contains($val, 'KETERANGAN')) $colMap['ket'] = $colIdx;
+                    }
+                    break;
+                }
+            }
+
+            if ($headerIdx === null) {
+                return back()->with('error', 'Header kolom Excel (JOB NO DELIVERY, LINE, SIF 1, SIF 2) tidak ditemukan pada sheet QTY PPC.');
+            }
+
+            $parseInt = static function ($val): int {
+                if ($val === null || $val === '') return 0;
+                $str = trim((string) $val);
+                if ($str === '' || str_starts_with($str, '#')) return 0;
+                $str = str_replace([',', ' '], '', $str);
+                return is_numeric($str) ? (int) round((float) $str) : 0;
+            };
+
+            $parseFloat = static function ($val): ?float {
+                if ($val === null || $val === '') return null;
+                $str = trim((string) $val);
+                if ($str === '' || str_starts_with($str, '#')) return null;
+                $str = str_replace(',', '.', $str);
+                return is_numeric($str) ? round((float) $str, 2) : null;
+            };
+
+            $records = [];
+            $now = now();
+            $userId = Auth::id();
+            $seq = 0;
+
+            for ($r = $headerIdx + 1; $r < count($rows); $r++) {
+                $row = $rows[$r] ?? [];
+                $jobNo = trim((string) ($row[$colMap['job']] ?? ''));
+                if ($jobNo === '' || str_starts_with($jobNo, '#')) {
+                    continue;
+                }
+
+                $lineRaw = strtoupper(trim((string) ($row[$colMap['line']] ?? '')));
+                // Fokus Line 1-14: ekstrak angka line, skip LINE00 / 0 / non-1..14
+                $lineNumber = null;
+                if (preg_match('/(\d+)/', $lineRaw, $lm)) {
+                    $num = (int) $lm[1];
+                    if ($num >= 1 && $num <= 14) {
+                        $lineNumber = $num;
+                    }
+                }
+                if ($lineNumber === null) {
+                    continue;
+                }
+
+                $sif1 = $colMap['sif1'] !== null ? $parseInt($row[$colMap['sif1']] ?? 0) : 0;
+                $sif2 = $colMap['sif2'] !== null ? $parseInt($row[$colMap['sif2']] ?? 0) : 0;
+                if ($sif1 <= 0 && $sif2 <= 0) {
+                    continue;
+                }
+
+                $total = $sif1 + $sif2;
+                $seq++;
+                $rowNo = $colMap['no'] !== null ? ($parseInt($row[$colMap['no']] ?? 0) ?: $seq) : $seq;
+
+                $records[] = [
+                    'plan_date' => $planDate,
+                    'row_no' => $rowNo,
+                    'job_no_delivery' => $jobNo,
+                    'line_raw' => $lineRaw,
+                    'line_number' => $lineNumber,
+                    'shift_1_qty' => $sif1,
+                    'shift_2_qty' => $sif2,
+                    'total' => $total,
+                    'qty_plt' => $colMap['qty_plt'] !== null ? $parseInt($row[$colMap['qty_plt']] ?? 0) : 0,
+                    'customer' => $colMap['customer'] !== null ? trim((string) ($row[$colMap['customer']] ?? '')) ?: null : null,
+                    'stock' => $colMap['stock'] !== null ? $parseInt($row[$colMap['stock']] ?? 0) : 0,
+                    'qty_day' => $colMap['qty_day'] !== null ? $parseInt($row[$colMap['qty_day']] ?? 0) : 0,
+                    'strange_stock' => $colMap['strange_stock'] !== null ? $parseFloat($row[$colMap['strange_stock']] ?? null) : null,
+                    'keterangan' => $colMap['ket'] !== null ? trim((string) ($row[$colMap['ket']] ?? '')) ?: null : null,
+                    'imported_by' => $userId,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            if (empty($records)) {
+                return back()->with('error', 'Tidak ada baris valid (Line 1–14 dengan SIF 1 atau SIF 2 > 0) yang ditemukan di file Excel.');
+            }
+
+            DB::transaction(function () use ($planDate, $records) {
+                SubAssyPlan::whereDate('plan_date', $planDate)->delete();
+                foreach (array_chunk($records, 200) as $chunk) {
+                    SubAssyPlan::insert($chunk);
+                }
+            });
+
+            return redirect()
+                ->route('ppc.planning.sub_assy', ['date' => $planDate, 'tab' => 'shift_1'])
+                ->with('success', 'Berhasil mengimport ' . count($records) . ' item Sub Assy (Line 1–14) untuk tanggal ' . Carbon::parse($planDate)->format('d/m/Y') . '.');
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        }
     }
 }
