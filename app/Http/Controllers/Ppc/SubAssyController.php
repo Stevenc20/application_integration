@@ -242,7 +242,7 @@ class SubAssyController extends Controller
                     'row_no' => $rowNo,
                     'job_no_delivery' => $jobNo,
                     'line_raw' => $lineRaw,
-                    'line_number' => $lineNumber,
+                    'line_number' => $importMode === 'all' ? $lineNumber : null,
                     'shift_1_qty' => $sif1,
                     'shift_2_qty' => $sif2,
                     'total' => $total,
