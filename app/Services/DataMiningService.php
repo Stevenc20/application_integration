@@ -227,6 +227,8 @@ class DataMiningService
                 'data' => [],
                 'cumulative' => [],
                 'top_categories' => [],
+                'categories' => [],
+                $type => [],
             ];
         }
 
@@ -234,6 +236,7 @@ class DataMiningService
         $data = [];
         $cumulative = [];
         $topCategories = [];
+        $categories = [];
         $runningSum = 0;
 
         foreach ($rows as $row) {
@@ -241,14 +244,32 @@ class DataMiningService
             if ($val <= 0) continue;
 
             $runningSum += $val;
+            $pct = round(($val / $grandTotal) * 100, 1);
             $cumPct = round(($runningSum / $grandTotal) * 100, 1);
+            $catLabel = strtoupper((string) $row->category);
 
-            $labels[] = strtoupper((string) $row->category);
+            $labels[] = $catLabel;
             $data[] = $val;
             $cumulative[] = $cumPct;
 
+            if ($type === 'defect') {
+                $categories[] = [
+                    'defect_name' => $catLabel,
+                    'total_qty' => $val,
+                    'pct' => $pct,
+                    'cumulative' => $cumPct,
+                ];
+            } else {
+                $categories[] = [
+                    'jenis_downtime' => $catLabel,
+                    'total_minutes' => $val,
+                    'pct' => $pct,
+                    'cumulative' => $cumPct,
+                ];
+            }
+
             if ($cumPct <= 85 || count($topCategories) === 0) {
-                $topCategories[] = strtoupper((string) $row->category);
+                $topCategories[] = $catLabel;
             }
         }
 
@@ -257,6 +278,8 @@ class DataMiningService
             'data' => $data,
             'cumulative' => $cumulative,
             'top_categories' => $topCategories,
+            'categories' => $categories,
+            $type => $categories,
         ];
     }
 
