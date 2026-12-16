@@ -17,6 +17,7 @@ class SubAssyController extends Controller
     {
         $selectedDate = $request->get('date', Carbon::now()->toDateString());
         $activeTab = $request->get('tab', 'shift_1');
+        $sort = $request->get('sort', 'line'); // 'line' (default: Line 1-14) or 'excel' (urutan asli)
 
         $allRows = SubAssyPlan::whereDate('plan_date', $selectedDate)
             ->orderBy('row_no')
@@ -55,6 +56,20 @@ class SubAssyController extends Controller
             $filtered = $allRows->values();
         }
 
+        if ($activeTab === 'shift_1' || $activeTab === 'shift_2') {
+            if ($sort === 'line') {
+                $filtered = $filtered->sortBy(function ($r) {
+                    $num = 999;
+                    if ($r->line_number !== null) {
+                        $num = (int) $r->line_number;
+                    } elseif (preg_match('/(\d+)/', (string) ($r->line_raw ?? ''), $lm)) {
+                        $num = (int) $lm[1];
+                    }
+                    return [$num, (int) ($r->row_no ?? 999999), (int) $r->id];
+                })->values();
+            }
+        }
+
         $perPage = 20;
         $page = max(1, (int) $request->get('page', 1));
         $items = new LengthAwarePaginator(
@@ -71,6 +86,7 @@ class SubAssyController extends Controller
         return view('ppc.planning.sub_assy', compact(
             'selectedDate',
             'activeTab',
+            'sort',
             'totalShift1',
             'totalShift2',
             'totalCombined',

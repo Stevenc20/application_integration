@@ -190,6 +190,17 @@
                         <tr class="border-b border-slate-200 bg-slate-50/70">
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
                             <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">JOB NO DELIVERY</th>
+                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-28">
+                                @php $nextSort = ($sort ?? 'line') === 'line' ? 'excel' : 'line'; @endphp
+                                <a href="{{ route('ppc.planning.sub_assy', array_merge(request()->except('page'), ['sort' => $nextSort])) }}"
+                                   class="inline-flex items-center gap-1 hover:text-red-600 transition-colors"
+                                   title="{{ ($sort ?? 'line') === 'line' ? 'Urut Line 1–14 (klik untuk Urutan Excel)' : 'Urutan Excel (klik untuk Urut Line 1–14)' }}">
+                                    <span>LINE</span>
+                                    <span class="text-[9px] font-extrabold {{ ($sort ?? 'line') === 'line' ? 'text-red-600' : 'text-slate-400' }}">
+                                        {{ ($sort ?? 'line') === 'line' ? '1–14 ↑' : 'Excel' }}
+                                    </span>
+                                </a>
+                            </th>
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/80 w-32" title="Klik angka untuk mengedit Total">
                                 <span class="inline-flex items-center gap-1">
                                     <span>Total</span>
@@ -214,6 +225,9 @@
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
                                 <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">{{ $row->job_no_delivery ?? '-' }}</td>
+                                <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">{{ $row->line_raw ?? '-' }}</span>
+                                </td>
                                 <td class="px-2 py-1.5 text-center bg-red-50/40">
                                     <input type="number" min="0" value="{{ (int) ($row->total ?? 0) }}"
                                         data-id="{{ $row->id }}" data-field="total" data-orig="{{ (int) ($row->total ?? 0) }}"
@@ -236,7 +250,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="px-6 py-16 text-center">
+                                <td colspan="10" class="px-6 py-16 text-center">
                                     <div class="flex flex-col items-center justify-center gap-2.5">
                                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
