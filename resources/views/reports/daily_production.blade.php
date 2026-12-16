@@ -312,13 +312,20 @@
 
             {{-- ===== SECTION 1: PRODUCTION SCHEDULE ===== --}}
             <div class="space-y-3">
-                <div class="section-header">
-                    <div class="bar" style="background:#991B1B"></div>
-                    <h2>1. Production Schedule</h2>
-                    <span class="sub">PPC Master Timeline</span>
+                <div class="section-header flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="bar" style="background:#991B1B"></div>
+                        <h2>1. Production Schedule</h2>
+                        <span class="sub">PPC Master Timeline</span>
+                    </div>
+                    <div class="lkh-col-nav no-print flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1" data-target="lkhScheduleScroll">
+                        <button type="button" class="lkh-nav-prev w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Geser kolom ke kiri">&#9664;</button>
+                        <span class="lkh-nav-label text-[10px] font-bold text-slate-500 px-1.5 select-none">Geser Kolom</span>
+                        <button type="button" class="lkh-nav-next w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Geser kolom ke kanan">&#9654;</button>
+                    </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-gray-300 shadow-sm">
+                <div id="lkhScheduleScroll" class="lkh-scroll-wrap overflow-x-auto rounded-xl border border-gray-300 shadow-sm scroll-smooth">
                     <table class="section-table">
                         <thead>
                             <tr>
@@ -458,12 +465,19 @@
 
             {{-- ===== SECTION 2: ACTUAL LAPANGAN ===== --}}
             <div class="space-y-3">
-                <div class="section-header">
-                    <div class="bar" style="background:#DC2626"></div>
-                    <h2>2. Actual Lapangan</h2>
-                    <span class="sub">Realtime Execution</span>
+                <div class="section-header flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <div class="bar" style="background:#DC2626"></div>
+                        <h2>2. Actual Lapangan</h2>
+                        <span class="sub">Realtime Execution</span>
+                    </div>
+                    <div class="lkh-col-nav no-print flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1" data-target="lkhActualScroll">
+                        <button type="button" class="lkh-nav-prev w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Geser kolom ke kiri">&#9664;</button>
+                        <span class="lkh-nav-label text-[10px] font-bold text-slate-500 px-1.5 select-none">Geser Kolom</span>
+                        <button type="button" class="lkh-nav-next w-6 h-6 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 flex items-center justify-center text-[10px] font-black transition-colors disabled:opacity-40 disabled:cursor-not-allowed" title="Geser kolom ke kanan">&#9654;</button>
+                    </div>
                 </div>
-                <div class="overflow-x-auto rounded-xl border border-gray-300 shadow-sm">
+                <div id="lkhActualScroll" class="lkh-scroll-wrap overflow-x-auto rounded-xl border border-gray-300 shadow-sm scroll-smooth">
                     <table class="section-table">
                         <thead>
                             <tr>
@@ -1357,6 +1371,45 @@ function lkhApplyFragments(html) {
     if (summary) summary.innerHTML = frag.getElementById('lkh-summary-tbody').innerHTML;
     if (cards) cards.innerHTML = frag.getElementById('lkh-oee-cards').innerHTML;
 }
+
+// Triangle column navigation for LKH Production Schedule & Actual Lapangan tables
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.lkh-col-nav').forEach(function (nav) {
+        const target = document.getElementById(nav.dataset.target);
+        const prevBtn = nav.querySelector('.lkh-nav-prev');
+        const nextBtn = nav.querySelector('.lkh-nav-next');
+        const label = nav.querySelector('.lkh-nav-label');
+        if (!target || !prevBtn || !nextBtn) return;
+
+        function updateState() {
+            const maxScroll = Math.max(0, target.scrollWidth - target.clientWidth);
+            if (maxScroll <= 4) {
+                nav.style.display = 'none';
+                return;
+            }
+            nav.style.display = 'flex';
+            const step = Math.max(200, Math.round(target.clientWidth * 0.65));
+            const totalPages = Math.max(1, Math.ceil(maxScroll / step) + 1);
+            const currPage = Math.min(totalPages, Math.round(target.scrollLeft / step) + 1);
+            prevBtn.disabled = target.scrollLeft <= 2;
+            nextBtn.disabled = target.scrollLeft >= maxScroll - 2;
+            if (label) label.textContent = currPage + ' / ' + totalPages;
+        }
+
+        prevBtn.addEventListener('click', function () {
+            const step = Math.max(200, Math.round(target.clientWidth * 0.65));
+            target.scrollBy({ left: -step, behavior: 'smooth' });
+        });
+        nextBtn.addEventListener('click', function () {
+            const step = Math.max(200, Math.round(target.clientWidth * 0.65));
+            target.scrollBy({ left: step, behavior: 'smooth' });
+        });
+
+        target.addEventListener('scroll', updateState, { passive: true });
+        window.addEventListener('resize', updateState);
+        updateState();
+    });
+});
 </script>
 @endpush
 @endsection

@@ -174,9 +174,9 @@
     {{-- PRODUCTION TREND --}}
     <div class="bg-white shadow-sm rounded-2xl border border-gray-200 p-4 md:p-6">
         <div class="flex flex-wrap gap-2 mb-4">
-            <button class="line-filter px-3 py-1.5 rounded-lg bg-red-500 text-white text-xs font-bold" data-line="all">All Lines</button>
+            <button type="button" class="line-filter px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors" data-line="all">All Lines</button>
             @foreach($lines as $line)
-            <button class="line-filter px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-600" data-line="{{ $line }}">Line {{ explode(' ', $line)[1] ?? $line }}</button>
+            <button type="button" class="line-filter px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold transition-colors" data-line="{{ $line }}">Line {{ explode(' ', $line)[1] ?? $line }}</button>
             @endforeach
         </div>
         <h2 class="font-bold text-gray-700 mb-4 text-sm uppercase tracking-wider">Hourly Production Trend</h2>
@@ -291,6 +291,7 @@
             renderFactoryStats();
             renderLineCards();
             renderComparisonChart();
+            renderChart();
         } catch (e) {
             console.error('Fetch error:', url, e);
             showLineError('Tidak bisa menghubungi server. Cek koneksi atau mixed content.');
@@ -778,11 +779,12 @@
         var hours = ['07','08','09','10','11','12','13','14','15','16','17','18','19','20'];
         var allData = [];
         var planData = [];
+        var targetLines = selectedLine === 'all' ? LINES : LINES.filter(function(l) { return l === selectedLine; });
 
-        hours.forEach(function(h, i) {
+        hours.forEach(function(h) {
             var sum = 0;
             var planSum = 0;
-            LINES.forEach(function(line) {
+            targetLines.forEach(function(line) {
                 var kpi = LINE_KPI[line];
                 var kpis = kpi ? (kpi.rows || []) : [];
                 var qtyRow = findKpi(kpis, 'QTY');
@@ -795,7 +797,7 @@
             planData.push(Math.round(planSum));
         });
 
-        chart.data.labels = hours;
+        chart.data.labels = hours.map(function(h) { return h + ':00'; });
         chart.data.datasets[0].data = allData;
         chart.data.datasets[1].data = planData;
         chart.update();
@@ -804,11 +806,11 @@
     document.querySelectorAll('.line-filter').forEach(function(btn) {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.line-filter').forEach(function(b) {
-                b.classList.remove('bg-red-600', 'text-white');
-                b.classList.add('bg-gray-200');
+                b.classList.remove('bg-red-600', 'bg-red-500', 'hover:bg-red-700', 'text-white');
+                b.classList.add('bg-gray-100', 'hover:bg-gray-200', 'text-gray-600');
             });
-            this.classList.remove('bg-gray-200');
-            this.classList.add('bg-red-600', 'text-white');
+            this.classList.remove('bg-gray-100', 'hover:bg-gray-200', 'text-gray-600');
+            this.classList.add('bg-red-600', 'hover:bg-red-700', 'text-white');
             renderChart();
         });
     });
