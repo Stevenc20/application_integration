@@ -111,14 +111,19 @@
                 <option value="90">90 Hari</option>
             </select>
         </div>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div class="dm-card"><h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Pareto Chart</h3><div class="overflow-x-auto"><canvas id="paretoChart" style="min-width:400px;height:200px"></canvas></div></div>
-            <div class="dm-card">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <div class="dm-card flex flex-col">
+                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Pareto Chart</h3>
+                <div class="relative flex-1 min-h-[260px] w-full">
+                    <canvas id="paretoChart"></canvas>
+                </div>
+            </div>
+            <div class="dm-card flex flex-col">
                 <div class="flex items-center justify-between mb-2">
                     <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Breakdown</h3>
                     <span class="dm-badge bg-blue-100 text-blue-700" id="paretoTopCount">-</span>
                 </div>
-                <div id="paretoList"></div>
+                <div id="paretoList" class="flex-1"></div>
             </div>
         </div>
     </div>
