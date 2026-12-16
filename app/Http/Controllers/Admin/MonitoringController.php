@@ -59,9 +59,9 @@ class MonitoringController extends Controller
                     'actual_ok'    => $r['ok'] ?? 0,
                     'actual_repair'=> $r['repair'] ?? 0,
                     'actual_reject'=> $r['reject'] ?? 0,
-                    'target_qty'   => 0,
+                    'target_qty'   => (int) ($r['target_qty'] ?? 0),
                     'actual_qty'   => ($r['ok'] ?? 0) + ($r['repair'] ?? 0) + ($r['reject'] ?? 0),
-                    'status'       => 'done',
+                    'status'       => $r['status'] ?? 'pending',
                     'segments'     => [],
                 ];
             }

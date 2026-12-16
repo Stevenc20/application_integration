@@ -655,12 +655,21 @@ class DashboardRealtimeService
         $runtimeRows = [];
         foreach ($dailyRecords as $dp) {
             $job = $dp->jobMaster;
+            $rawStatus = strtolower((string) ($job?->status ?? 'pending'));
+            $normStatus = match (true) {
+                $rawStatus === 'running' => 'running',
+                $rawStatus === 'paused' => 'paused',
+                in_array($rawStatus, ['complete', 'completed', 'finished', 'closed', 'done'], true) => 'done',
+                default => 'pending',
+            };
             $qtyRows[] = [
                 'no' => count($qtyRows) + 1,
                 'item' => $shortJob($job?->job_name),
                 'ok' => (int) $dp->actual_ok,
                 'repair' => (int) $dp->actual_repair,
                 'reject' => (int) $dp->actual_reject,
+                'target_qty' => (int) ($dp->target_qty ?: ($job?->target_qty ?? 0)),
+                'status' => $normStatus,
             ];
             $jobRuntimeSeconds = (float) $dp->runtime_seconds;
             if ($jobRuntimeSeconds <= 0 && $job) {

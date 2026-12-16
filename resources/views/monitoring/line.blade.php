@@ -612,9 +612,11 @@
                     var jRepairPct = (jRepair  / jDenom) * 100;
                     var jRejectPct = (jReject  / jDenom) * 100;
 
-                    var jStatus = job.status || 'done';
+                    var jStatus = (job.status || 'pending').toLowerCase();
                     var jBadgeBg, jBadgeColor;
                     if (jStatus === 'running')       { jBadgeBg = '#d1fae5'; jBadgeColor = '#065f46'; }
+                    else if (jStatus === 'paused')   { jBadgeBg = '#fef3c7'; jBadgeColor = '#92400e'; }
+                    else if (jStatus === 'done')     { jBadgeBg = '#dbeafe'; jBadgeColor = '#1e40af'; }
                     else                             { jBadgeBg = '#f1f5f9'; jBadgeColor = '#64748b'; }
 
                     var jProgInner = '';
