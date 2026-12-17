@@ -93,4 +93,9 @@ class SubAssyScheduleController extends Controller
             'items'
         ));
     }
+
+    public function manPower()
+    {
+        return view('sub_assy.man_power');
+    }
 }

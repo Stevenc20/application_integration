@@ -156,6 +156,7 @@ Route::middleware(['auth','role:admin,supervisor,ppc'])->prefix('admin')->name('
 Route::middleware(['auth', 'role:admin,supervisor,ppc'])->prefix('sub-assy')->name('sub_assy.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'subAssyDashboard'])->name('dashboard');
     Route::get('/schedule', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])->name('schedule');
+    Route::get('/man-power', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'manPower'])->name('man_power');
 });
 // SUPER ADMIN
 Route::middleware(['auth', 'role:superadmin'])->prefix('super-admin')->name('super-admin.')->group(function () {
