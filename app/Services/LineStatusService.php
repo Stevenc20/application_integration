@@ -52,9 +52,18 @@ class LineStatusService
                 continue;
             }
 
-            // 3. Jika statusnya memang 'running' realtime di JobMaster (misal ditarik shift / baru dimulai), tetap valid
+            // 3. Jika statusnya 'running' realtime di JobMaster, hanya valid jika memang dimulai/berjalan di tanggal produksi aktif
             if (strtolower((string) $job->status) === 'running') {
-                $validRunningJobs->push($job);
+                $startedDate = $job->started_at
+                    ? \Carbon\Carbon::parse($job->started_at)->toDateString()
+                    : null;
+                $hasActiveSessionToday = ProductionSession::where('job_master_id', $job->id)
+                    ->whereIn('work_date', [$activeWorkDate, $today])
+                    ->exists();
+
+                if ($hasActiveSessionToday || ($startedDate !== null && in_array($startedDate, [$activeWorkDate, $today], true))) {
+                    $validRunningJobs->push($job);
+                }
             }
         }
 
