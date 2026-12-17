@@ -12,9 +12,14 @@ class DashboardController extends Controller
     {
         $dept = strtolower(trim((string) (auth()->user()?->department ?? '')));
         if (str_contains($dept, 'sub assy') || str_contains($dept, 'sub_assy') || str_contains($dept, 'produksi')) {
-            return view('sub_assy.dashboard');
+            return redirect()->route('sub_assy.dashboard');
         }
 
         return view('admin.dashboard');
+    }
+
+    public function subAssyDashboard()
+    {
+        return view('sub_assy.dashboard');
     }
 }

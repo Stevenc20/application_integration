@@ -147,12 +147,15 @@ Route::middleware(['auth','role:admin,supervisor,ppc'])->prefix('admin')->name('
         ->middleware('feature:dashboard')
         ->name('dashboard');
 
-    Route::get('/schedule-sub-assy', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])
-        ->name('schedule_sub_assy');
-
     Route::resource('/users', UserController::class)
         ->middleware('feature:user_management');
 
+});
+
+// SUB ASSY (DEPARTEMEN)
+Route::middleware(['auth', 'role:admin,supervisor,ppc'])->prefix('sub-assy')->name('sub_assy.')->group(function () {
+    Route::get('/dashboard', [AdminDashboardController::class, 'subAssyDashboard'])->name('dashboard');
+    Route::get('/schedule', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])->name('schedule');
 });
 // SUPER ADMIN
 Route::middleware(['auth', 'role:superadmin'])->prefix('super-admin')->name('super-admin.')->group(function () {
