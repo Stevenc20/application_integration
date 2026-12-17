@@ -150,15 +150,16 @@
                         </tbody>
                     </table>
                     @else
-                    {{-- Table Shift 1 & Shift 2 (NO, ITEM, QTY PPC, QTY PROD, DIFF) --}}
+                    {{-- Table Shift 1 & Shift 2 (NO, ITEM, LINE, QTY PPC, QTY PROD, DIFF) --}}
                     <table class="min-w-full border-collapse">
                         <thead>
                             <tr class="border-b border-slate-200 bg-slate-50/70">
                                 <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-14">NO</th>
-                                <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">ITEM</th>
-                                <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60 w-44">QTY PPC</th>
-                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-44">QTY PROD</th>
-                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-36">DIFF</th>
+                                <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider w-56">ITEM</th>
+                                <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-36">LINE</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60">QTY PPC</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">QTY PROD</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">DIFF</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -171,14 +172,17 @@
                                 @endphp
                                 <tr class="hover:bg-slate-50/70 transition-colors">
                                     <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
-                                    <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">{{ $row->job_no_delivery ?? '-' }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $row->job_no_delivery ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">{{ $row->line_raw ?? '-' }}</span>
+                                    </td>
                                     <td class="px-4 py-2.5 text-center text-xs font-bold text-slate-800 bg-red-50/40">{{ number_format($qtyPpc, 0, ',', '.') }}</td>
                                     <td class="px-4 py-2.5 text-center text-xs font-semibold text-slate-700">{{ number_format($qtyProd, 0, ',', '.') }}</td>
                                     <td class="px-4 py-2.5 text-center text-xs {{ $diffCls }}">{{ number_format($diff, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-16 text-center">
+                                    <td colspan="6" class="px-6 py-16 text-center">
                                         <div class="flex flex-col items-center justify-center gap-2">
                                             <p class="text-sm font-bold text-slate-500">Belum ada data QTY PPC Sub Assy</p>
                                             <p class="text-xs text-slate-400">Data akan muncul di sini setelah PPC meng-import QTY Sub Assy pada tanggal {{ \Carbon\Carbon::parse($selectedDate)->format('d/m/Y') }}.</p>
