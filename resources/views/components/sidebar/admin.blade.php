@@ -27,7 +27,6 @@
             <span class="font-semibold tracking-wide">Schedule Sub Assy</span>
         </a>
     </li>
-@endif
 
     <!-- Master Data -->
     <li class="menu-item relative">
