@@ -147,6 +147,9 @@ Route::middleware(['auth','role:admin,supervisor,ppc'])->prefix('admin')->name('
         ->middleware('feature:dashboard')
         ->name('dashboard');
 
+    Route::get('/schedule-sub-assy', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])
+        ->name('schedule_sub_assy');
+
     Route::resource('/users', UserController::class)
         ->middleware('feature:user_management');
 

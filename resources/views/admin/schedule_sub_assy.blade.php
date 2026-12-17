@@ -1,0 +1,220 @@
+@extends('layouts.supervisor')
+@section('title', 'Schedule Sub Assy')
+
+@section('content')
+<div class="p-3 sm:p-4 md:p-6 bg-gray-50 min-h-screen">
+    <div class="space-y-5">
+
+        {{-- Top Header Bar --}}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-extrabold text-slate-800 tracking-tight">Schedule Sub Assy</h1>
+                <p class="text-xs font-medium text-slate-400 mt-0.5">Acuan QTY PPC &amp; Penyusunan Schedule Line 1–14</p>
+            </div>
+
+            <form method="GET" action="{{ route('admin.schedule_sub_assy') }}" id="adminSubAssyDateForm" class="relative">
+                <input type="hidden" name="tab" value="{{ $activeTab }}">
+                <div class="flex items-center bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm hover:border-slate-300 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 mr-2 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                    </svg>
+                    <input type="date" name="date" value="{{ $selectedDate }}"
+                        onchange="document.getElementById('adminSubAssyDateForm').submit()"
+                        class="text-xs font-semibold text-slate-700 bg-transparent border-0 focus:ring-0 focus:outline-none p-0 cursor-pointer">
+                </div>
+            </form>
+        </div>
+
+        {{-- Summary Cards --}}
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl">
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-sm">
+                <p class="text-[11px] font-semibold text-slate-500">Total Shift 1</p>
+                <div class="mt-1.5 flex items-baseline gap-1.5">
+                    <span class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift1, 0, ',', '.') }}</span>
+                    <span class="text-xs font-semibold text-slate-400">pcs</span>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 px-5 py-4 shadow-sm">
+                <p class="text-[11px] font-semibold text-slate-500">Total Shift 2</p>
+                <div class="mt-1.5 flex items-baseline gap-1.5">
+                    <span class="text-2xl font-black text-slate-800 tracking-tight">{{ number_format($totalShift2, 0, ',', '.') }}</span>
+                    <span class="text-xs font-semibold text-slate-400">pcs</span>
+                </div>
+            </div>
+            <div class="bg-red-50/70 rounded-2xl border border-red-200 px-5 py-4 shadow-sm">
+                <p class="text-[11px] font-semibold text-red-600">Total (Shift 1 + Shift 2)</p>
+                <div class="mt-1.5 flex items-baseline gap-1.5">
+                    <span class="text-2xl font-black text-red-600 tracking-tight">{{ number_format($totalCombined, 0, ',', '.') }}</span>
+                    <span class="text-xs font-semibold text-red-400">pcs</span>
+                </div>
+            </div>
+        </div>
+
+        {{-- Tabs + Table --}}
+        <div>
+            <style>
+                .sa-tabs{display:flex;align-items:flex-end;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+                .sa-tabs::-webkit-scrollbar{display:none}
+                .sa-tab{position:relative;display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.6rem 1rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer;text-decoration:none}
+                .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
+                .sa-tab:last-child{border-top-right-radius:1rem}
+                .sa-tab:hover{color:#0f172a;background:#e9eef4}
+                .sa-tab .sa-badge{min-width:1.5rem;text-align:center;padding:.1rem .45rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
+                .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.85rem;padding-bottom:.85rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
+                .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+                .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
+                .sa-tab.is-line{min-width:3.75rem;justify-content:center;padding-left:.7rem;padding-right:.7rem}
+            </style>
+            @php
+                $tabs = [
+                    ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
+                    ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
+                ];
+                foreach ($lineCounts as $lineNo => $cnt) {
+                    $tabs[] = ['key' => 'line_' . $lineNo, 'label' => 'L' . $lineNo, 'count' => $cnt];
+                }
+                $isLineTab = str_starts_with($activeTab, 'line_');
+            @endphp
+            <div class="sa-tabs select-none">
+                @foreach($tabs as $tab)
+                    <a href="{{ route('admin.schedule_sub_assy', ['date' => $selectedDate, 'tab' => $tab['key']]) }}"
+                       class="sa-tab {{ str_starts_with($tab['key'], 'shift') ? 'is-shift' : 'is-line' }} {{ $activeTab === $tab['key'] ? 'is-active' : '' }}">
+                        <span>{{ $tab['label'] }}</span>
+                        <span class="sa-badge">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
+                <div class="overflow-x-auto">
+                    @if($isLineTab)
+                    <table class="min-w-full border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50/70">
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-10">NO</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">ITEM</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60 whitespace-nowrap">QTY DAY</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MC</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">TOTAL SPOT</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider leading-tight">ACTUAL SPOT<br>COUNTER MESIN</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">CT SEC</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">ADD PROCESS</th>
+                                <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">TPT</th>
+                                <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MP</th>
+                                <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">PLAN</th>
+                                <th colspan="4" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">ACTUAL</th>
+                            </tr>
+                            <tr class="border-b border-slate-200 bg-slate-50/70">
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">MNT</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">JAM</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">START</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">FINISH</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">START</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">FINISH</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">TPT</th>
+                                <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">QTY</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($items as $idx => $row)
+                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
+                                    <td class="px-3 py-2.5 text-xs font-semibold text-slate-700 whitespace-nowrap">{{ $row->job_no_delivery ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($row->total ?? $row->qty_day ?? 0, 0, ',', '.') }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->mc ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600 whitespace-nowrap">{{ $row->total_spot ?? $row->customer ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->actual_spot ?? 0 }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->ct_sec ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->add_process ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->tpt_mnt ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->tpt_jam ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->mp ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->plan_start ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->plan_finish ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_start ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_finish ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_tpt ?? '-' }}</td>
+                                    <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_qty ?? '-' }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="17" class="px-6 py-16 text-center text-xs text-slate-400 font-semibold">
+                                        Belum ada schedule Sub Assy untuk Line ini pada tanggal {{ \Carbon\Carbon::parse($selectedDate)->format('d/m/Y') }}.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                    @else
+                    <table class="min-w-full border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 bg-slate-50/70">
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
+                                <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">JOB NO DELIVERY</th>
+                                <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-28">LINE</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60 w-28">Total</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/PLT</th>
+                                <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">CUSTOMER</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">STOCK</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/DAY</th>
+                                <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-32">STRANGE STOCK</th>
+                                <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">KETERANGAN</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @forelse($items as $idx => $row)
+                                <tr class="hover:bg-slate-50/70 transition-colors">
+                                    <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">{{ $row->job_no_delivery ?? '-' }}</td>
+                                    <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">{{ $row->line_raw ?? '-' }}</span>
+                                    </td>
+                                    <td class="px-4 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($row->total ?? 0, 0, ',', '.') }}</td>
+                                    <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_plt ?? 0 }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-medium text-slate-600">{{ $row->customer ?? '-' }}</td>
+                                    <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->stock ?? 0 }}</td>
+                                    <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_day ?? 0 }}</td>
+                                    <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->strange_stock ?? '-' }}</td>
+                                    <td class="px-4 py-2.5 text-xs font-medium text-slate-500">{{ $row->keterangan ?? '-' }}</td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="px-6 py-16 text-center text-xs text-slate-400 font-semibold">
+                                        Belum ada data QTY PPC Sub Assy pada tanggal {{ \Carbon\Carbon::parse($selectedDate)->format('d/m/Y') }}.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                    @endif
+                </div>
+
+                <div class="px-5 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+                    <span>Menampilkan {{ $items->count() }} dari {{ $items->total() }} item</span>
+                    @if($items->total() > 20)
+                    <div class="flex items-center gap-1 font-semibold">
+                        @if($items->onFirstPage())
+                            <span class="px-2 py-1 rounded text-slate-300 cursor-not-allowed">&lsaquo;</span>
+                        @else
+                            <a href="{{ $items->previousPageUrl() }}" class="px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">&lsaquo;</a>
+                        @endif
+                        @for($p = 1; $p <= $items->lastPage(); $p++)
+                            @if($p === $items->currentPage())
+                                <span class="px-2.5 py-1 rounded bg-red-600 text-white font-bold">{{ $p }}</span>
+                            @else
+                                <a href="{{ $items->url($p) }}" class="px-2.5 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">{{ $p }}</a>
+                            @endif
+                        @endfor
+                        @if($items->hasMorePages())
+                            <a href="{{ $items->nextPageUrl() }}" class="px-2 py-1 rounded bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">&rsaquo;</a>
+                        @else
+                            <span class="px-2 py-1 rounded text-slate-300 cursor-not-allowed">&rsaquo;</span>
+                        @endif
+                    </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
