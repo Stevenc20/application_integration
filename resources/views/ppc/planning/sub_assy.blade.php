@@ -176,8 +176,8 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                                             </svg>
                                         </div>
-                                        <p class="text-sm font-bold text-slate-500">Belum ada data untuk Line ini</p>
-                                        <p class="text-xs text-slate-400">Import file Excel melalui tombol <span class="font-semibold text-red-600">Import</span>.</p>
+                                        <p class="text-sm font-bold text-slate-500">Menunggu schedule dari Admin Sub Assy</p>
+                                        <p class="text-xs text-slate-400">Data Line 1–14 akan tampil otomatis setelah <span class="font-semibold text-slate-600">Admin Sub Assy</span> menyusun atau meng-import schedule.</p>
                                     </div>
                                 </td>
                             </tr>
