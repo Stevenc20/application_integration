@@ -94,7 +94,7 @@
 
                 <div class="sa-tabs-line-card">
                     <div class="sa-tabs-line-title">
-                        <span>Resume Plan &amp; Produksi (Line 1 – 14)</span>
+                        <span>Schedule Sub Assy (Line 1 – 14)</span>
                     </div>
                     <div class="sa-tabs-group">
                         @foreach($lineCounts as $lineNo => $cnt)
@@ -117,7 +117,7 @@
                 <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
                     <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Line {{ $activeLineNo }}</span>
-                        <span class="text-xs font-extrabold text-indigo-900">Resume Plan &amp; Actual Produksi</span>
+                        <span class="text-xs font-extrabold text-indigo-900">Schedule Line Sub Assy</span>
                     </div>
                     <div class="flex items-center gap-3 text-[11px] font-bold text-indigo-700">
                         <span>Item: <strong>{{ $items->total() }}</strong></span>
