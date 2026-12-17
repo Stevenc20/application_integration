@@ -122,26 +122,35 @@
             <label class="block text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Filter Role</label>
             <select name="jabatan" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all">
                 <option value="">Semua Role</option>
-                <option value="admin" @selected(request('jabatan')==='admin')>Admin</option>
-                <option value="group_leader" @selected(request('jabatan')==='group_leader')>Group Leader</option>
-                <option value="foreman" @selected(request('jabatan')==='foreman')>Foreman</option>
-                <option value="supervisor" @selected(request('jabatan')==='supervisor')>Supervisor</option>
-                <option value="leader" @selected(request('jabatan')==='leader')>Leader</option>
-                <option value="operator" @selected(request('jabatan')==='operator')>Operator</option>
-                <optgroup label="Role Lainnya">
+                <optgroup label="Admin">
+                    <option value="admin_system" @selected(request('jabatan')==='admin_system')>Admin Sistem (Tanpa Dept)</option>
+                    <option value="admin_dept" @selected(request('jabatan')==='admin_dept')>Admin Departemen</option>
+                    <option value="admin" @selected(request('jabatan')==='admin')>Semua Admin</option>
+                </optgroup>
+                <optgroup label="Manajemen &amp; Struktural">
+                    <option value="presdir" @selected(request('jabatan')==='presdir')>Presdir</option>
+                    <option value="direktur" @selected(request('jabatan')==='direktur')>Direktur</option>
+                    <option value="kadiv" @selected(request('jabatan')==='kadiv')>Kepala Divisi</option>
+                    <option value="manager" @selected(request('jabatan')==='manager')>Manager</option>
+                    <option value="supervisor" @selected(request('jabatan')==='supervisor')>Supervisor</option>
+                    <option value="foreman" @selected(request('jabatan')==='foreman')>Foreman</option>
+                    <option value="group_leader" @selected(request('jabatan')==='group_leader')>Group Leader</option>
+                </optgroup>
+                <optgroup label="Lapangan &amp; Line">
+                    <option value="leader_all" @selected(request('jabatan')==='leader_all')>Semua Leader</option>
+                    <option value="leader" @selected(request('jabatan')==='leader')>Leader (Umum)</option>
                     <option value="leader a" @selected(request('jabatan')==='leader a')>Leader A</option>
                     <option value="leader b" @selected(request('jabatan')==='leader b')>Leader B</option>
                     <option value="leader c" @selected(request('jabatan')==='leader c')>Leader C</option>
                     <option value="leader d" @selected(request('jabatan')==='leader d')>Leader D</option>
+                    <option value="operator" @selected(request('jabatan')==='operator')>Operator</option>
                     <option value="shearing" @selected(request('jabatan')==='shearing')>Shearing</option>
                     <option value="handwork" @selected(request('jabatan')==='handwork')>Handwork</option>
+                </optgroup>
+                <optgroup label="Unit / Fungsi">
                     <option value="ppc" @selected(request('jabatan')==='ppc')>PPC</option>
                     <option value="quality" @selected(request('jabatan')==='quality')>Quality</option>
                     <option value="production" @selected(request('jabatan')==='production')>Production</option>
-                    <option value="manager" @selected(request('jabatan')==='manager')>Manager</option>
-                    <option value="kadiv" @selected(request('jabatan')==='kadiv')>Kepala Divisi</option>
-                    <option value="direktur" @selected(request('jabatan')==='direktur')>Direktur</option>
-                    <option value="presdir" @selected(request('jabatan')==='presdir')>Presdir</option>
                     <option value="dies_shop" @selected(request('jabatan')==='dies_shop')>Dies Shop</option>
                     <option value="plant_service" @selected(request('jabatan')==='plant_service')>Plant Service</option>
                     <option value="irm" @selected(request('jabatan')==='irm')>IRM</option>

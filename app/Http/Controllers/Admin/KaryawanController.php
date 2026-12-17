@@ -52,7 +52,21 @@ class KaryawanController extends Controller
 
         // Filter jabatan / role
         if ($request->filled('jabatan')) {
-            $query->where('role', $request->jabatan);
+            $jab = $request->jabatan;
+            if ($jab === 'admin_system') {
+                $query->where('role', 'admin')
+                    ->where(function ($q) {
+                        $q->whereNull('department')->orWhere('department', '');
+                    });
+            } elseif ($jab === 'admin_dept') {
+                $query->where('role', 'admin')
+                    ->whereNotNull('department')
+                    ->where('department', '!=', '');
+            } elseif ($jab === 'leader_all') {
+                $query->whereIn('role', ['leader', 'leader a', 'leader b', 'leader c', 'leader d', 'group_leader']);
+            } else {
+                $query->where('role', $jab);
+            }
         }
 
         // Filter departemen
