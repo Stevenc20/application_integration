@@ -50,42 +50,68 @@
             </div>
         </div>
 
-        {{-- Attached Folder Tabs + Table --}}
+        {{-- Separated Tabs: QTY PPC (Shift 1/2) vs Resume Plan & Produksi (Line 1-14) --}}
+        @php
+            $shiftTabs = [
+                ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
+                ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
+            ];
+            $isLineTab = str_starts_with($activeTab, 'line_');
+            $activeLineNo = $isLineTab ? (int) str_replace('line_', '', $activeTab) : null;
+        @endphp
         <div>
-            <style>
-                .sa-tabs{display:flex;align-items:flex-end;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
-                .sa-tabs::-webkit-scrollbar{display:none}
-                .sa-tab{position:relative;display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.6rem 1rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer;text-decoration:none}
-                .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
-                .sa-tab:last-child{border-top-right-radius:1rem}
-                .sa-tab:hover{color:#0f172a;background:#e9eef4}
-                .sa-tab .sa-badge{min-width:1.5rem;text-align:center;padding:.1rem .45rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
-                .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.85rem;padding-bottom:.85rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
-                .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
-                .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
-                .sa-tab.is-line{min-width:3.75rem;justify-content:center;padding-left:.7rem;padding-right:.7rem}
-            </style>
-            @php
-                $tabs = [
-                    ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
-                    ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
-                ];
-                foreach ($lineCounts as $lineNo => $cnt) {
-                    $tabs[] = ['key' => 'line_' . $lineNo, 'label' => 'L' . $lineNo, 'count' => $cnt];
-                }
-                $isLineTab = str_starts_with($activeTab, 'line_');
-            @endphp
-            <div class="sa-tabs select-none">
-                @foreach($tabs as $tab)
-                    <a href="{{ route('sub_assy.schedule', ['date' => $selectedDate, 'tab' => $tab['key']]) }}"
-                       class="sa-tab {{ str_starts_with($tab['key'], 'shift') ? 'is-shift' : 'is-line' }} {{ $activeTab === $tab['key'] ? 'is-active' : '' }}">
-                        <span>{{ $tab['label'] }}</span>
-                        <span class="sa-badge">{{ number_format($tab['count'], 0, ',', '.') }}</span>
-                    </a>
-                @endforeach
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-3 select-none">
+                {{-- Group 1: QTY PPC (Shift 1 & Shift 2) --}}
+                <div class="bg-white border border-slate-200 rounded-2xl p-2 shadow-sm shrink-0">
+                    <p class="text-[9px] font-black text-red-500 uppercase tracking-widest px-2 mb-1.5">Acuan QTY PPC</p>
+                    <div class="flex items-center gap-1.5">
+                        @foreach($shiftTabs as $tab)
+                            @php $isActive = ($activeTab === $tab['key']); @endphp
+                            <a href="{{ route('sub_assy.schedule', ['date' => $selectedDate, 'tab' => $tab['key']]) }}"
+                               class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all no-underline {{ $isActive ? 'bg-red-600 text-white shadow-sm shadow-red-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70' }}">
+                                <span>{{ $tab['label'] }}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200' }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                {{-- Group 2: Resume Plan & Produksi (Line 1 - 14) --}}
+                <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-2 shadow-sm flex-1 min-w-0">
+                    <div class="flex items-center justify-between px-2 mb-1.5">
+                        <p class="text-[9px] font-black text-indigo-600 uppercase tracking-widest">Resume Plan &amp; Produksi (Line 1 – 14)</p>
+                        <span class="text-[9px] font-bold text-indigo-400">Schedule &amp; Actual</span>
+                    </div>
+                    <div class="flex items-center gap-1 overflow-x-auto pb-0.5" style="scrollbar-width:thin;">
+                        @foreach($lineCounts as $lineNo => $cnt)
+                            @php
+                                $tabKey = 'line_' . $lineNo;
+                                $isActive = ($activeTab === $tabKey);
+                            @endphp
+                            <a href="{{ route('sub_assy.schedule', ['date' => $selectedDate, 'tab' => $tabKey]) }}"
+                               class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all no-underline {{ $isActive ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200' : 'bg-white text-slate-600 hover:bg-indigo-100/70 hover:text-indigo-700 border border-indigo-100' }}">
+                                <span>L{{ $lineNo }}</span>
+                                <span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-400' }}">{{ number_format($cnt, 0, ',', '.') }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
             </div>
 
-            <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
+            <div class="bg-white rounded-2xl border {{ $isLineTab ? 'border-indigo-200' : 'border-slate-200' }} shadow-sm overflow-hidden">
+                @if($isLineTab)
+                <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Line {{ $activeLineNo }}</span>
+                        <span class="text-xs font-extrabold text-indigo-900">Resume Plan &amp; Actual Produksi</span>
+                    </div>
+                    <div class="flex items-center gap-3 text-[11px] font-bold text-indigo-700">
+                        <span>Item: <strong>{{ $items->total() }}</strong></span>
+                        <span class="text-indigo-300">&bull;</span>
+                        <span>Total Plan: <strong>{{ number_format($lineCounts[$activeLineNo] ?? 0, 0, ',', '.') }} pcs</strong></span>
+                    </div>
+                </div>
+                @endif
                 <div class="overflow-x-auto">
                     @if($isLineTab)
                     {{-- Table Line 1 - 14 --}}

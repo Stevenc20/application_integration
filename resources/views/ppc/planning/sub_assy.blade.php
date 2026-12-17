@@ -76,47 +76,72 @@
 
     {{-- Attached Folder Tabs + Table Wrapper --}}
     <div>
-        {{-- Folder Tabs Bar (Active tab rises & merges with table, inactive tabs sit lower) --}}
-        <style>
-            .sa-tabs{display:flex;align-items:flex-end;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
-            .sa-tabs::-webkit-scrollbar{display:none}
-            .sa-tab{position:relative;display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.6rem 1rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer}
-            .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
-            .sa-tab:last-child{border-top-right-radius:1rem}
-            .sa-tab:hover{color:#0f172a;background:#e9eef4}
-            .sa-tab .sa-badge{min-width:1.5rem;text-align:center;padding:.1rem .45rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
-            .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.85rem;padding-bottom:.85rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
-            .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
-            .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
-            .sa-tab.is-line{min-width:3.75rem;justify-content:center;padding-left:.7rem;padding-right:.7rem}
-            .sa-divider{width:0;align-self:stretch}
-        </style>
-        <div class="sa-tabs select-none" id="subAssyTabs">
-            @php
-                $tabs = [
-                    ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
-                    ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
-                ];
-                foreach ($lineCounts as $lineNo => $cnt) {
-                    $tabs[] = ['key' => 'line_' . $lineNo, 'label' => (string) $lineNo, 'count' => $cnt];
-                }
-            @endphp
+        {{-- Folder Tabs Bar: Separated QTY PPC (Shift 1/2) vs Resume Plan & Produksi (Line 1-14) --}}
+        @php
+            $shiftTabs = [
+                ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
+                ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
+            ];
+            $isLineTab = str_starts_with($activeTab, 'line_');
+            $activeLineNo = $isLineTab ? (int) str_replace('line_', '', $activeTab) : null;
+        @endphp
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-3 select-none" id="subAssyTabs">
+            {{-- Group 1: QTY PPC (Shift 1 & Shift 2) --}}
+            <div class="bg-white border border-slate-200 rounded-2xl p-2 shadow-sm shrink-0">
+                <p class="text-[9px] font-black text-red-500 uppercase tracking-widest px-2 mb-1.5">QTY PPC</p>
+                <div class="flex items-center gap-1.5">
+                    @foreach($shiftTabs as $tab)
+                        @php $isActive = ($activeTab === $tab['key']); @endphp
+                        <button type="button"
+                            data-tab="{{ $tab['key'] }}"
+                            onclick="selectSubAssyTab('{{ $tab['key'] }}')"
+                            class="sub-assy-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer {{ $isActive ? 'bg-red-600 text-white shadow-sm shadow-red-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70' }}">
+                            <span>{{ $tab['label'] }}</span>
+                            <span id="tabBadge-{{ $tab['key'] }}" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200' }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
 
-            @foreach($tabs as $tab)
-                @php $isActive = ($activeTab === $tab['key']); @endphp
-                <button type="button"
-                    data-tab="{{ $tab['key'] }}"
-                    onclick="selectSubAssyTab('{{ $tab['key'] }}')"
-                    class="sub-assy-tab sa-tab focus:outline-none {{ str_starts_with($tab['key'], 'shift') ? 'is-shift' : 'is-line' }} {{ $isActive ? 'is-active' : '' }}">
-                    <span>{{ str_starts_with($tab['key'], 'line') ? 'L' . $tab['label'] : $tab['label'] }}</span>
-                    <span class="sa-badge" id="tabBadge-{{ $tab['key'] }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
-                </button>
-            @endforeach
+            {{-- Group 2: Resume Plan & Produksi (Line 1 - 14) --}}
+            <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-2 shadow-sm flex-1 min-w-0">
+                <div class="flex items-center justify-between px-2 mb-1.5">
+                    <p class="text-[9px] font-black text-indigo-600 uppercase tracking-widest">Resume Plan &amp; Produksi (Line 1 – 14)</p>
+                    <span class="text-[9px] font-bold text-indigo-400">From Admin Sub Assy</span>
+                </div>
+                <div class="flex items-center gap-1 overflow-x-auto pb-0.5" style="scrollbar-width:thin;">
+                    @foreach($lineCounts as $lineNo => $cnt)
+                        @php
+                            $tabKey = 'line_' . $lineNo;
+                            $isActive = ($activeTab === $tabKey);
+                        @endphp
+                        <button type="button"
+                            data-tab="{{ $tabKey }}"
+                            onclick="selectSubAssyTab('{{ $tabKey }}')"
+                            class="sub-assy-tab inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer {{ $isActive ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200' : 'bg-white text-slate-600 hover:bg-indigo-100/70 hover:text-indigo-700 border border-indigo-100' }}">
+                            <span>L{{ $lineNo }}</span>
+                            <span id="tabBadge-{{ $tabKey }}" class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-400' }}">{{ number_format($cnt, 0, ',', '.') }}</span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
         </div>
 
-        {{-- Table Card (Directly attached under active tab) --}}
-        @php $isLineTab = str_starts_with($activeTab, 'line_'); @endphp
-        <div class="bg-white rounded-b-2xl rounded-tr-2xl border border-slate-200 shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
+        {{-- Table Card --}}
+        <div class="bg-white rounded-2xl border {{ $isLineTab ? 'border-indigo-200' : 'border-slate-200' }} shadow-sm overflow-hidden">
+            @if($isLineTab)
+            <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Line {{ $activeLineNo }}</span>
+                    <span class="text-xs font-extrabold text-indigo-900">Resume Plan &amp; Actual Produksi</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold text-indigo-700">
+                    <span>Item: <strong>{{ $items->total() }}</strong></span>
+                    <span class="text-indigo-300">&bull;</span>
+                    <span>Total Plan: <strong>{{ number_format($lineCounts[$activeLineNo] ?? 0, 0, ',', '.') }} pcs</strong></span>
+                </div>
+            </div>
+            @endif
             <div class="overflow-x-auto">
                 @if($isLineTab)
                 <table class="min-w-full border-collapse">
