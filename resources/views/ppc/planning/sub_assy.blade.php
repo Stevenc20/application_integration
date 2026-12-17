@@ -76,7 +76,27 @@
 
     {{-- Attached Folder Tabs + Table Wrapper --}}
     <div>
-        {{-- Folder Tabs Bar: Separated QTY PPC (Shift 1/2) vs Resume Plan & Produksi (Line 1-14) --}}
+        {{-- Folder Tabs Bar (Attached style maintained, with card highlight on Line 1-14) --}}
+        <style>
+            .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+            .sa-tabs-wrap::-webkit-scrollbar{display:none}
+            .sa-tabs-group{display:flex;align-items:flex-end;flex-shrink:0}
+            .sa-tabs-line-card{display:flex;flex-direction:column;flex-shrink:0;background:#eef2ff;border:1px solid #c7d2fe;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
+            .sa-tabs-line-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+            .sa-tab{position:relative;display:flex;align-items:center;gap:.45rem;white-space:nowrap;padding:.6rem .95rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer}
+            .sa-tabs-group .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
+            .sa-tabs-group .sa-tab:last-child{border-top-right-radius:1rem}
+            .sa-tab:hover{color:#0f172a;background:#e9eef4}
+            .sa-tab .sa-badge{min-width:1.4rem;text-align:center;padding:.1rem .4rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
+            .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.8rem;padding-bottom:.8rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
+            .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+            .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
+            .sa-tab.is-line{min-width:3.5rem;justify-content:center;padding:.45rem .65rem;background:rgba(255,255,255,.7);border-color:#c7d2fe}
+            .sa-tab.is-line:first-child{border-left-width:1px;border-top-left-radius:.75rem}
+            .sa-tab.is-line:last-child{border-top-right-radius:.75rem}
+            .sa-tab.is-line.is-active{background:#fff;color:#4f46e5;box-shadow:inset 0 3px 0 #4f46e5;padding-top:.55rem;padding-bottom:.55rem}
+            .sa-tab.is-line.is-active .sa-badge{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
+        </style>
         @php
             $shiftTabs = [
                 ['key' => 'shift_1', 'label' => 'Shift 1', 'count' => $totalShift1],
@@ -85,31 +105,25 @@
             $isLineTab = str_starts_with($activeTab, 'line_');
             $activeLineNo = $isLineTab ? (int) str_replace('line_', '', $activeTab) : null;
         @endphp
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3 mb-3 select-none" id="subAssyTabs">
-            {{-- Group 1: QTY PPC (Shift 1 & Shift 2) --}}
-            <div class="bg-white border border-slate-200 rounded-2xl p-2 shadow-sm shrink-0">
-                <p class="text-[9px] font-black text-red-500 uppercase tracking-widest px-2 mb-1.5">QTY PPC</p>
-                <div class="flex items-center gap-1.5">
-                    @foreach($shiftTabs as $tab)
-                        @php $isActive = ($activeTab === $tab['key']); @endphp
-                        <button type="button"
-                            data-tab="{{ $tab['key'] }}"
-                            onclick="selectSubAssyTab('{{ $tab['key'] }}')"
-                            class="sub-assy-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer {{ $isActive ? 'bg-red-600 text-white shadow-sm shadow-red-200' : 'bg-slate-50 text-slate-600 hover:bg-slate-100 border border-slate-200/70' }}">
-                            <span>{{ $tab['label'] }}</span>
-                            <span id="tabBadge-{{ $tab['key'] }}" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-white text-slate-500 border border-slate-200' }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
-                        </button>
-                    @endforeach
-                </div>
+        <div class="sa-tabs-wrap select-none" id="subAssyTabs">
+            <div class="sa-tabs-group">
+                @foreach($shiftTabs as $tab)
+                    @php $isActive = ($activeTab === $tab['key']); @endphp
+                    <button type="button"
+                        data-tab="{{ $tab['key'] }}"
+                        onclick="selectSubAssyTab('{{ $tab['key'] }}')"
+                        class="sub-assy-tab sa-tab is-shift focus:outline-none {{ $isActive ? 'is-active' : '' }}">
+                        <span>{{ $tab['label'] }}</span>
+                        <span class="sa-badge" id="tabBadge-{{ $tab['key'] }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                    </button>
+                @endforeach
             </div>
 
-            {{-- Group 2: Resume Plan & Produksi (Line 1 - 14) --}}
-            <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-2 shadow-sm flex-1 min-w-0">
-                <div class="flex items-center justify-between px-2 mb-1.5">
-                    <p class="text-[9px] font-black text-indigo-600 uppercase tracking-widest">Resume Plan &amp; Produksi (Line 1 – 14)</p>
-                    <span class="text-[9px] font-bold text-indigo-400">From Admin Sub Assy</span>
+            <div class="sa-tabs-line-card">
+                <div class="sa-tabs-line-title">
+                    <span>Resume Plan &amp; Produksi (Line 1 – 14)</span>
                 </div>
-                <div class="flex items-center gap-1 overflow-x-auto pb-0.5" style="scrollbar-width:thin;">
+                <div class="sa-tabs-group">
                     @foreach($lineCounts as $lineNo => $cnt)
                         @php
                             $tabKey = 'line_' . $lineNo;
@@ -118,17 +132,17 @@
                         <button type="button"
                             data-tab="{{ $tabKey }}"
                             onclick="selectSubAssyTab('{{ $tabKey }}')"
-                            class="sub-assy-tab inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer {{ $isActive ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-200' : 'bg-white text-slate-600 hover:bg-indigo-100/70 hover:text-indigo-700 border border-indigo-100' }}">
+                            class="sub-assy-tab sa-tab is-line focus:outline-none {{ $isActive ? 'is-active' : '' }}">
                             <span>L{{ $lineNo }}</span>
-                            <span id="tabBadge-{{ $tabKey }}" class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold {{ $isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-400' }}">{{ number_format($cnt, 0, ',', '.') }}</span>
+                            <span class="sa-badge" id="tabBadge-{{ $tabKey }}">{{ number_format($cnt, 0, ',', '.') }}</span>
                         </button>
                     @endforeach
                 </div>
             </div>
         </div>
 
-        {{-- Table Card --}}
-        <div class="bg-white rounded-2xl border {{ $isLineTab ? 'border-indigo-200' : 'border-slate-200' }} shadow-sm overflow-hidden">
+        {{-- Table Card (Directly attached under active tab) --}}
+        <div class="bg-white rounded-b-2xl rounded-tr-2xl border {{ $isLineTab ? 'border-indigo-200' : 'border-slate-200' }} shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
             @if($isLineTab)
             <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
                 <div class="flex items-center gap-2">
