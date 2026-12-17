@@ -10,31 +10,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalUsers = User::count();
-        $totalOperators = User::where('role','operator')->count();
-        $totalSupervisors = User::where('role','supervisor')->count();
+        $dept = strtolower(trim((string) (auth()->user()?->department ?? '')));
+        if (str_contains($dept, 'sub assy') || str_contains($dept, 'sub_assy') || str_contains($dept, 'produksi')) {
+            return view('sub_assy.dashboard');
+        }
 
-        $totalProduction = DailyProduction::count();
-        $totalOk = DailyProduction::sum('actual_ok');
-        $totalReject = DailyProduction::sum('actual_reject');
-
-        $totalAll = $totalOk + $totalReject;
-
-        $rejectRate = $totalAll > 0 ? ($totalReject / $totalAll) * 100 : 0;
-        $yield = $totalAll > 0 ? ($totalOk / $totalAll) * 100 : 0;
-
-        $recentProduction = DailyProduction::with('jobMaster')->latest('work_date')->paginate(10);
-
-        return view('admin.dashboard', compact(
-            'totalUsers',
-            'totalOperators',
-            'totalSupervisors',
-            'totalProduction',
-            'totalOk',
-            'totalReject',
-            'rejectRate',
-            'yield',
-            'recentProduction'
-        ));
+        return view('admin.dashboard');
     }
 }

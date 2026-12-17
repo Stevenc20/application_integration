@@ -8,6 +8,6 @@ class SubAssyScheduleController extends Controller
 {
     public function index()
     {
-        return view('admin.schedule_sub_assy');
+        return view('sub_assy.schedule');
     }
 }
