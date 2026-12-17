@@ -305,8 +305,8 @@
     <div class="relative w-full max-w-md mx-auto bg-white rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
         <div class="px-6 py-5 flex items-center justify-between border-b border-slate-100">
             <div>
-                <h2 class="text-base font-extrabold text-slate-800">Import Excel Sub Assy</h2>
-                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Sheet QTY PPC &middot; Line 1–14 (Shift 1 &amp; Shift 2)</p>
+                <h2 class="text-base font-extrabold text-slate-800">Import Excel QTY Sub Assy</h2>
+                <p class="text-[11px] font-semibold text-slate-400 mt-0.5">Sheet QTY PPC &middot; Acuan Shift 1 &amp; Shift 2</p>
             </div>
             <button type="button" id="subAssyImportCloseBtn" onclick="closeSubAssyImportModal()" class="w-8 h-8 rounded-xl border border-slate-200 text-slate-400 hover:text-slate-600 flex items-center justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -314,35 +314,17 @@
         </div>
         <form id="subAssyImportForm" action="{{ route('ppc.planning.sub_assy.import') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-4">
             @csrf
+            <input type="hidden" name="import_mode" value="qty_only">
             <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tanggal Plan</label>
                 <input type="date" name="plan_date" value="{{ $selectedDate }}" required
                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 focus:border-red-500 focus:ring-1 focus:ring-red-500 outline-none">
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mode Import</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <label class="cursor-pointer">
-                        <input type="radio" name="import_mode" value="qty_only" checked class="peer sr-only">
-                        <div class="px-3 py-2.5 rounded-xl border border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50/60 transition-all">
-                            <p class="text-xs font-extrabold text-slate-700 peer-checked:text-red-600">QTY Saja</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">Sheet QTY PPC (Shift 1 &amp; 2)</p>
-                        </div>
-                    </label>
-                    <label class="cursor-pointer">
-                        <input type="radio" name="import_mode" value="all" class="peer sr-only">
-                        <div class="px-3 py-2.5 rounded-xl border border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50/60 transition-all">
-                            <p class="text-xs font-extrabold text-slate-700 peer-checked:text-red-600">Semua</p>
-                            <p class="text-[10px] text-slate-400 mt-0.5">QTY + Schedule Line 1–14</p>
-                        </div>
-                    </label>
-                </div>
-            </div>
-            <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">File Excel (.xlsx / .xls / .csv)</label>
                 <input type="file" name="file" accept=".xlsx,.xls,.csv" required
                     class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-red-50 file:text-red-600 hover:file:bg-red-100 cursor-pointer">
-                <p class="text-[10px] text-slate-400 mt-1.5">Otomatis membaca sheet <strong>QTY PPC</strong> untuk acuan Shift 1 &amp; Shift 2 (Line 1–14).</p>
+                <p class="text-[10px] text-slate-400 mt-1.5">Otomatis membaca sheet <strong>QTY PPC</strong> untuk acuan Shift 1 &amp; Shift 2.</p>
             </div>
             <div class="flex items-center gap-2.5 pt-2">
                 <button type="button" id="subAssyImportCancelBtn" onclick="closeSubAssyImportModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
