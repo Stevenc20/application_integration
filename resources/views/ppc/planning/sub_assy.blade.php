@@ -191,13 +191,13 @@
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
                             <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">JOB NO DELIVERY</th>
                             <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-28">
-                                @php $nextSort = ($sort ?? 'line') === 'line' ? 'excel' : 'line'; @endphp
+                                @php $nextSort = ($sort ?? 'excel') === 'line' ? 'excel' : 'line'; @endphp
                                 <a href="{{ route('ppc.planning.sub_assy', array_merge(request()->except('page'), ['sort' => $nextSort])) }}"
                                    class="inline-flex items-center gap-1 hover:text-red-600 transition-colors"
-                                   title="{{ ($sort ?? 'line') === 'line' ? 'Urut Line 1–14 (klik untuk Urutan Excel)' : 'Urutan Excel (klik untuk Urut Line 1–14)' }}">
+                                   title="{{ ($sort ?? 'excel') === 'line' ? 'Urut Line 1–14 (klik untuk Urutan Excel)' : 'Urutan Excel (klik untuk Urut Line 1–14)' }}">
                                     <span>LINE</span>
-                                    <span class="text-[9px] font-extrabold {{ ($sort ?? 'line') === 'line' ? 'text-red-600' : 'text-slate-400' }}">
-                                        {{ ($sort ?? 'line') === 'line' ? '1–14 ↑' : 'Excel' }}
+                                    <span class="text-[9px] font-extrabold {{ ($sort ?? 'excel') === 'line' ? 'text-red-600' : 'text-slate-400' }}">
+                                        {{ ($sort ?? 'excel') === 'line' ? '1–14 ↑' : 'Excel' }}
                                     </span>
                                 </a>
                             </th>

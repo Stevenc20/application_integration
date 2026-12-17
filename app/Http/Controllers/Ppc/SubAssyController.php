@@ -17,7 +17,7 @@ class SubAssyController extends Controller
     {
         $selectedDate = $request->get('date', Carbon::now()->toDateString());
         $activeTab = $request->get('tab', 'shift_1');
-        $sort = $request->get('sort', 'line'); // 'line' (default: Line 1-14) or 'excel' (urutan asli)
+        $sort = $request->get('sort', 'excel'); // 'excel' (default: urutan asli Excel) or 'line' (urut Line 1-14)
 
         $allRows = SubAssyPlan::whereDate('plan_date', $selectedDate)
             ->orderBy('row_no')

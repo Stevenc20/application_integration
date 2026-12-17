@@ -14,6 +14,7 @@ class SubAssyScheduleController extends Controller
     {
         $selectedDate = $request->get('date', Carbon::now()->toDateString());
         $activeTab = $request->get('tab', 'shift_1');
+        $sort = $request->get('sort', 'excel'); // 'excel' (default) or 'line' (1-14)
 
         $allRows = SubAssyPlan::whereDate('plan_date', $selectedDate)
             ->orderBy('row_no')
@@ -38,15 +39,6 @@ class SubAssyScheduleController extends Controller
                     $clone->diff = $clone->qty_prod - $clone->qty_ppc;
                     return $clone;
                 })
-                ->sortBy(function ($r) {
-                    $num = 999;
-                    if ($r->line_number !== null) {
-                        $num = (int) $r->line_number;
-                    } elseif (preg_match('/(\d+)/', (string) ($r->line_raw ?? ''), $lm)) {
-                        $num = (int) $lm[1];
-                    }
-                    return [$num, (int) ($r->row_no ?? 999999), (int) $r->id];
-                })
                 ->values();
         } elseif ($activeTab === 'shift_2') {
             $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
@@ -57,21 +49,24 @@ class SubAssyScheduleController extends Controller
                     $clone->diff = $clone->qty_prod - $clone->qty_ppc;
                     return $clone;
                 })
-                ->sortBy(function ($r) {
-                    $num = 999;
-                    if ($r->line_number !== null) {
-                        $num = (int) $r->line_number;
-                    } elseif (preg_match('/(\d+)/', (string) ($r->line_raw ?? ''), $lm)) {
-                        $num = (int) $lm[1];
-                    }
-                    return [$num, (int) ($r->row_no ?? 999999), (int) $r->id];
-                })
                 ->values();
         } elseif (preg_match('/^line_(\d+)$/', $activeTab, $m)) {
             $lineNo = (int) $m[1];
             $filtered = $allRows->where('line_number', $lineNo)->values();
         } else {
             $filtered = $allRows->values();
+        }
+
+        if (($activeTab === 'shift_1' || $activeTab === 'shift_2') && $sort === 'line') {
+            $filtered = $filtered->sortBy(function ($r) {
+                $num = 999;
+                if ($r->line_number !== null) {
+                    $num = (int) $r->line_number;
+                } elseif (preg_match('/(\d+)/', (string) ($r->line_raw ?? ''), $lm)) {
+                    $num = (int) $lm[1];
+                }
+                return [$num, (int) ($r->row_no ?? 999999), (int) $r->id];
+            })->values();
         }
 
         $perPage = 20;
@@ -90,6 +85,7 @@ class SubAssyScheduleController extends Controller
         return view('sub_assy.schedule', compact(
             'selectedDate',
             'activeTab',
+            'sort',
             'totalShift1',
             'totalShift2',
             'totalCombined',
