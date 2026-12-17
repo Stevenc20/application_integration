@@ -81,20 +81,20 @@
             .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
             .sa-tabs-wrap::-webkit-scrollbar{display:none}
             .sa-tabs-group{display:flex;align-items:flex-end;flex-shrink:0}
+            .sa-tabs-shift-card{display:flex;flex-direction:column;flex-shrink:0;background:#fef2f2;border:1px solid #fecaca;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
+            .sa-tabs-shift-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#dc2626;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
             .sa-tabs-line-card{display:flex;flex-direction:column;flex-shrink:0;background:#eef2ff;border:1px solid #c7d2fe;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
             .sa-tabs-line-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
-            .sa-tab{position:relative;display:flex;align-items:center;gap:.45rem;white-space:nowrap;padding:.6rem .95rem;font-size:.75rem;font-weight:600;color:#64748b;background:#f1f5f9;border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer}
-            .sa-tabs-group .sa-tab:first-child{border-left-width:1px;border-top-left-radius:1rem}
-            .sa-tabs-group .sa-tab:last-child{border-top-right-radius:1rem}
-            .sa-tab:hover{color:#0f172a;background:#e9eef4}
+            .sa-tab{position:relative;display:flex;align-items:center;gap:.45rem;white-space:nowrap;padding:.45rem .85rem;font-size:.75rem;font-weight:600;color:#64748b;background:rgba(255,255,255,.7);border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer}
+            .sa-tabs-group .sa-tab:first-child{border-left-width:1px;border-top-left-radius:.75rem}
+            .sa-tabs-group .sa-tab:last-child{border-top-right-radius:.75rem}
+            .sa-tab:hover{color:#0f172a;background:#fff}
             .sa-tab .sa-badge{min-width:1.4rem;text-align:center;padding:.1rem .4rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
-            .sa-tab.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.8rem;padding-bottom:.8rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
-            .sa-tab.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
-            .sa-tab.is-shift{min-width:6.5rem;justify-content:center}
-            .sa-tab.is-line{min-width:3.5rem;justify-content:center;padding:.45rem .65rem;background:rgba(255,255,255,.7);border-color:#c7d2fe}
-            .sa-tab.is-line:first-child{border-left-width:1px;border-top-left-radius:.75rem}
-            .sa-tab.is-line:last-child{border-top-right-radius:.75rem}
-            .sa-tab.is-line.is-active{background:#fff;color:#4f46e5;box-shadow:inset 0 3px 0 #4f46e5;padding-top:.55rem;padding-bottom:.55rem}
+            .sa-tab.is-shift{min-width:6.25rem;justify-content:center;border-color:#fecaca}
+            .sa-tab.is-shift.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.55rem;padding-bottom:.55rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
+            .sa-tab.is-shift.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+            .sa-tab.is-line{min-width:3.5rem;justify-content:center;padding:.45rem .65rem;border-color:#c7d2fe}
+            .sa-tab.is-line.is-active{background:#fff;color:#4f46e5;font-weight:800;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #4f46e5;padding-top:.55rem;padding-bottom:.55rem}
             .sa-tab.is-line.is-active .sa-badge{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
         </style>
         @php
@@ -106,17 +106,22 @@
             $activeLineNo = $isLineTab ? (int) str_replace('line_', '', $activeTab) : null;
         @endphp
         <div class="sa-tabs-wrap select-none" id="subAssyTabs">
-            <div class="sa-tabs-group">
-                @foreach($shiftTabs as $tab)
-                    @php $isActive = ($activeTab === $tab['key']); @endphp
-                    <button type="button"
-                        data-tab="{{ $tab['key'] }}"
-                        onclick="selectSubAssyTab('{{ $tab['key'] }}')"
-                        class="sub-assy-tab sa-tab is-shift focus:outline-none {{ $isActive ? 'is-active' : '' }}">
-                        <span>{{ $tab['label'] }}</span>
-                        <span class="sa-badge" id="tabBadge-{{ $tab['key'] }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
-                    </button>
-                @endforeach
+            <div class="sa-tabs-shift-card">
+                <div class="sa-tabs-shift-title">
+                    <span>QTY PPC</span>
+                </div>
+                <div class="sa-tabs-group">
+                    @foreach($shiftTabs as $tab)
+                        @php $isActive = ($activeTab === $tab['key']); @endphp
+                        <button type="button"
+                            data-tab="{{ $tab['key'] }}"
+                            onclick="selectSubAssyTab('{{ $tab['key'] }}')"
+                            class="sub-assy-tab sa-tab is-shift focus:outline-none {{ $isActive ? 'is-active' : '' }}">
+                            <span>{{ $tab['label'] }}</span>
+                            <span class="sa-badge" id="tabBadge-{{ $tab['key'] }}">{{ number_format($tab['count'], 0, ',', '.') }}</span>
+                        </button>
+                    @endforeach
+                </div>
             </div>
 
             <div class="sa-tabs-line-card">
