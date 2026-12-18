@@ -78,8 +78,11 @@
     <div>
         {{-- Folder Tabs Bar (Attached style maintained, with card highlight on Line 1-14) --}}
         <style>
-            .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
-            .sa-tabs-wrap::-webkit-scrollbar{display:none}
+            .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;position:relative;z-index:1;padding-bottom:2px}
+            .sa-tabs-wrap::-webkit-scrollbar{height:6px}
+            .sa-tabs-wrap::-webkit-scrollbar-track{background:transparent}
+            .sa-tabs-wrap::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:9999px}
+            .sa-tabs-wrap::-webkit-scrollbar-thumb:hover{background:#94a3b8}
             .sa-tabs-group{display:flex;align-items:flex-end;flex-shrink:0}
             .sa-tabs-shift-card{display:flex;flex-direction:column;flex-shrink:0;background:#fef2f2;border:1px solid #fecaca;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
             .sa-tabs-shift-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#dc2626;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
