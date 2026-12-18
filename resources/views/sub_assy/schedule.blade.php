@@ -201,6 +201,13 @@
                                 <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MP</th>
                                 <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">PLAN</th>
                                 <th colspan="4" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">ACTUAL</th>
+                                @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty() && !empty($ganttSlots))
+                                    @foreach($ganttSlots as $slot)
+                                        <th rowspan="2" class="px-1.5 py-2 text-center text-[10px] font-mono font-bold border-l border-slate-200 whitespace-nowrap {{ $slot['is_break'] ? 'bg-amber-50 text-amber-700' : 'text-slate-500' }}" style="min-width: 44px;">
+                                            {{ $slot['label'] }}
+                                        </th>
+                                    @endforeach
+                                @endif
                             </tr>
                             <tr class="border-b border-slate-200 bg-slate-50/70">
                                 <th class="px-2.5 py-1.5 text-center text-[9px] font-bold text-slate-400 uppercase tracking-wider">MNT</th>
@@ -243,6 +250,20 @@
                                         <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
                                         <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
                                         <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        @if(!empty($ganttSlots))
+                                            @php
+                                                $sTs = $sched->start_time ? $sched->start_time->timestamp : 0;
+                                                $eTs = $sched->end_time ? $sched->end_time->timestamp : 0;
+                                            @endphp
+                                            @foreach($ganttSlots as $slot)
+                                                @php
+                                                    $isActiveSlot = !$slot['is_break'] && $sTs > 0 && $eTs > 0 && ($slot['start_ts'] < $eTs && $slot['end_ts'] > $sTs);
+                                                @endphp
+                                                <td class="p-0 border-l border-slate-100 {{ $slot['is_break'] ? 'bg-amber-50/70' : ($isActiveSlot ? 'bg-emerald-500' : '') }}"
+                                                    title="{{ $isActiveSlot ? ($sched->item->nama_item ?? '') . ' (' . $sched->start_time->format('H:i') . ' - ' . $sched->end_time->format('H:i') . ')' : ($slot['is_break'] ? 'Istirahat' : '') }}">
+                                                </td>
+                                            @endforeach
+                                        @endif
                                     </tr>
                                 @endforeach
                             @else

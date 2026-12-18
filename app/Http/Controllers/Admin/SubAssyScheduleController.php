@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\SubAssyPlan;
 use App\Models\SubAssySchedule;
+use App\Models\SubAssyShiftSetting;
 use App\Services\SubAssyAutoBalancingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -102,6 +103,7 @@ class SubAssyScheduleController extends Controller
         $ganttShift = (int) $request->get('gantt_shift', 1);
         $generatedSchedules = collect();
         $ganttTotalItemQty = 0;
+        $ganttSlots = [];
 
         if (preg_match('/^line_(.+)$/', $activeTab, $gm)) {
             $activeLineKey = $gm[1];
@@ -116,6 +118,54 @@ class SubAssyScheduleController extends Controller
             $ganttTotalItemQty = (int) $generatedSchedules
                 ->unique('sub_assy_item_id')
                 ->sum('quantity');
+
+            // Bangun slot timeline Gantt Chart per 5 menit dari sub_assy_shift_settings
+            $dayOfWeek = (int) Carbon::parse($selectedDate)->dayOfWeekIso;
+            $shiftSettings = SubAssyShiftSetting::where('day_of_week', $dayOfWeek)
+                ->where('shift', $ganttShift)
+                ->get();
+            $startRec = $shiftSettings->firstWhere('setting_type', 'start_time');
+            $startTimeStr = $startRec?->start_time ?? ($ganttShift === 2 ? '21:00:00' : '07:40:00');
+            $endTimeStr = $startRec?->end_time ?? ($ganttShift === 2 ? '07:30:00' : '20:00:00');
+
+            $slotStart = Carbon::parse($selectedDate . ' ' . $startTimeStr);
+            $slotEnd = Carbon::parse($selectedDate . ' ' . $endTimeStr);
+            if ($slotEnd->lessThanOrEqualTo($slotStart)) {
+                $slotEnd->addDay();
+            }
+
+            $breaks = [];
+            foreach ($shiftSettings->where('setting_type', 'break') as $b) {
+                if (!$b->start_time || !$b->end_time) continue;
+                $bs = Carbon::parse($selectedDate . ' ' . $b->start_time);
+                $be = Carbon::parse($selectedDate . ' ' . $b->end_time);
+                if ($ganttShift === 2 && $bs->lessThan($slotStart)) {
+                    $bs->addDay();
+                    $be->addDay();
+                }
+                if ($be->lessThanOrEqualTo($bs)) $be->addDay();
+                $breaks[] = ['start' => $bs->timestamp, 'end' => $be->timestamp, 'label' => $b->keterangan ?? 'Istirahat'];
+            }
+
+            $cur = $slotStart->copy();
+            $maxSlots = 160; // pengaman maks ~13 jam
+            while ($cur->lessThan($slotEnd) && count($ganttSlots) < $maxSlots) {
+                $next = $cur->copy()->addMinutes(5);
+                $isBreak = false;
+                foreach ($breaks as $br) {
+                    if ($cur->timestamp >= $br['start'] && $cur->timestamp < $br['end']) {
+                        $isBreak = true;
+                        break;
+                    }
+                }
+                $ganttSlots[] = [
+                    'label' => $cur->format('H:i'),
+                    'start_ts' => $cur->timestamp,
+                    'end_ts' => $next->timestamp,
+                    'is_break' => $isBreak,
+                ];
+                $cur = $next;
+            }
         }
 
         return view('sub_assy.schedule', compact(
@@ -129,7 +179,8 @@ class SubAssyScheduleController extends Controller
             'items',
             'ganttShift',
             'generatedSchedules',
-            'ganttTotalItemQty'
+            'ganttTotalItemQty',
+            'ganttSlots'
         ));
     }
 
