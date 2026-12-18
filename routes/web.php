@@ -157,6 +157,11 @@ Route::middleware(['auth', 'role:admin,supervisor,ppc'])->prefix('sub-assy')->na
     Route::get('/dashboard', [AdminDashboardController::class, 'subAssyDashboard'])->name('dashboard');
     Route::get('/schedule', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])->name('schedule');
     Route::get('/man-power', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'manPower'])->name('man_power');
+    Route::get('/items', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'index'])->name('items.index');
+    Route::post('/items', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'store'])->name('items.store');
+    Route::put('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'update'])->name('items.update');
+    Route::delete('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'destroy'])->name('items.destroy');
+    Route::post('/items/sequence', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'saveSequence'])->name('items.sequence');
 });
 // SUPER ADMIN
 Route::middleware(['auth', 'role:superadmin'])->prefix('super-admin')->name('super-admin.')->group(function () {
