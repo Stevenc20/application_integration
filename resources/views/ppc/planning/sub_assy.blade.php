@@ -232,12 +232,12 @@
                     </tbody>
                 </table>
                 @else
-                <table class="min-w-full border-collapse">
+                <table class="w-full max-w-3xl border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/70">
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
-                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">ITEM</th>
-                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-28">
+                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
+                            <th class="px-3 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider w-52">ITEM</th>
+                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">
                                 @php $nextSort = ($sort ?? 'excel') === 'line' ? 'excel' : 'line'; @endphp
                                 <a href="{{ route('ppc.planning.sub_assy', array_merge(request()->except('page'), ['sort' => $nextSort])) }}"
                                    class="inline-flex items-center gap-1 hover:text-red-600 transition-colors"
