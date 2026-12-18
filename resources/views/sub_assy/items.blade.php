@@ -38,54 +38,110 @@
         </div>
     @endif
 
-    {{-- Line Tabs (All + Line 1-14) --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
-        <div class="flex flex-wrap gap-1.5">
-            <a href="{{ route('sub_assy.items.index', ['line' => 'all', 'q' => $search, 'tipe' => $tipeFilter]) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ $selectedLine === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                Semua ({{ $totalAll }})
-            </a>
-            @for ($i = 1; $i <= 14; $i++)
-                <a href="{{ route('sub_assy.items.index', ['line' => $i, 'q' => $search, 'tipe' => $tipeFilter]) }}"
-                   class="px-3 py-1.5 rounded-lg text-xs font-bold transition {{ (string)$selectedLine === (string)$i ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-                    Line {{ $i }} <span class="opacity-75">({{ $lineCounts[$i] ?? 0 }})</span>
-                </a>
-            @endfor
-        </div>
+    {{-- Folder Tabs Bar (Sama seperti Schedule Sub Assy) --}}
+    <style>
+        .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:none;position:relative;z-index:1}
+        .sa-tabs-wrap::-webkit-scrollbar{display:none}
+        .sa-tabs-group{display:flex;align-items:flex-end;flex-shrink:0}
+        .sa-tabs-shift-card{display:flex;flex-direction:column;flex-shrink:0;background:#fef2f2;border:1px solid #fecaca;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
+        .sa-tabs-shift-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#dc2626;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+        .sa-tabs-line-card{display:flex;flex-direction:column;flex-shrink:0;background:#eef2ff;border:1px solid #c7d2fe;border-bottom:0;border-top-left-radius:1rem;border-top-right-radius:1rem;padding:.3rem .35rem 0}
+        .sa-tabs-line-title{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#4f46e5;padding:0 .5rem .25rem;display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+        .sa-tab{position:relative;display:flex;align-items:center;gap:.45rem;white-space:nowrap;padding:.45rem .85rem;font-size:.75rem;font-weight:600;color:#64748b;background:rgba(255,255,255,.7);border:1px solid #e2e8f0;border-left-width:0;border-bottom:0;transition:all .15s ease;cursor:pointer;text-decoration:none}
+        .sa-tabs-group .sa-tab:first-child{border-left-width:1px;border-top-left-radius:.75rem}
+        .sa-tabs-group .sa-tab:last-child{border-top-right-radius:.75rem}
+        .sa-tab:hover{color:#0f172a;background:#fff}
+        .sa-tab .sa-badge{min-width:1.4rem;text-align:center;padding:.1rem .4rem;border-radius:9999px;font-size:.625rem;font-weight:700;background:#fff;color:#94a3b8;border:1px solid #e2e8f0}
+        .sa-tab.is-shift{min-width:6.25rem;justify-content:center;border-color:#fecaca}
+        .sa-tab.is-shift.is-active{background:#fff;color:#dc2626;font-weight:800;padding-top:.55rem;padding-bottom:.55rem;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #dc2626}
+        .sa-tab.is-shift.is-active .sa-badge{background:#fef2f2;color:#dc2626;border-color:#fecaca}
+        .sa-tab.is-line{min-width:3.5rem;justify-content:center;padding:.45rem .65rem;border-color:#c7d2fe}
+        .sa-tab.is-line.is-active{background:#fff;color:#4f46e5;font-weight:800;margin-bottom:-1px;z-index:2;box-shadow:inset 0 3px 0 #4f46e5;padding-top:.55rem;padding-bottom:.55rem}
+        .sa-tab.is-line.is-active .sa-badge{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
+    </style>
 
-        {{-- Search & Filter --}}
-        <form method="GET" action="{{ route('sub_assy.items.index') }}" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-            <input type="hidden" name="line" value="{{ $selectedLine }}">
-            <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama item..."
-                   class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-red-500">
-            <select name="tipe" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-red-500">
-                <option value="all" {{ $tipeFilter === 'all' ? 'selected' : '' }}>Semua Tipe Urutan</option>
-                <option value="sequential" {{ $tipeFilter === 'sequential' ? 'selected' : '' }}>Sequential</option>
-                <option value="independent" {{ $tipeFilter === 'independent' ? 'selected' : '' }}>Independent</option>
-            </select>
-            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">Filter</button>
-            @if ($search !== '' || $tipeFilter !== 'all')
-                <a href="{{ route('sub_assy.items.index', ['line' => $selectedLine]) }}" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Reset</a>
-            @endif
-        </form>
-    </div>
+    @php
+        $isLineSelected = ($selectedLine !== 'all' && is_numeric($selectedLine));
+    @endphp
 
-    {{-- Table + Inline Sequence Editor --}}
-    <form method="POST" action="{{ route('sub_assy.items.sequence') }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        @csrf
-        <div class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/70">
-            <div class="text-xs text-slate-600 font-semibold">
-                Menampilkan <strong class="text-slate-900">{{ $items->count() }}</strong> item
-                @if ($selectedLine !== 'all')
-                    di <strong class="text-red-600">Line {{ $selectedLine }}</strong>
-                @endif
+    <div>
+        <div class="sa-tabs-wrap select-none">
+            <div class="sa-tabs-shift-card">
+                <div class="sa-tabs-shift-title">
+                    <span>Master Item</span>
+                </div>
+                <div class="sa-tabs-group">
+                    <a href="{{ route('sub_assy.items.index', ['line' => 'all', 'q' => $search, 'tipe' => $tipeFilter]) }}"
+                       class="sa-tab is-shift {{ !$isLineSelected ? 'is-active' : '' }}">
+                        <span>Semua</span>
+                        <span class="sa-badge">{{ number_format($totalAll, 0, ',', '.') }}</span>
+                    </a>
+                </div>
             </div>
-            @if ($items->count() > 0)
-                <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">
-                    Simpan Perubahan Urutan
-                </button>
-            @endif
+
+            <div class="sa-tabs-line-card">
+                <div class="sa-tabs-line-title">
+                    <span>Master Item Sub Assy (Line 1 – 14)</span>
+                </div>
+                <div class="sa-tabs-group">
+                    @for ($i = 1; $i <= 14; $i++)
+                        @php $isActive = ((string)$selectedLine === (string)$i); @endphp
+                        <a href="{{ route('sub_assy.items.index', ['line' => $i, 'q' => $search, 'tipe' => $tipeFilter]) }}"
+                           class="sa-tab is-line {{ $isActive ? 'is-active' : '' }}">
+                            <span>L{{ $i }}</span>
+                            <span class="sa-badge">{{ number_format($lineCounts[$i] ?? 0, 0, ',', '.') }}</span>
+                        </a>
+                    @endfor
+                </div>
+            </div>
         </div>
+
+        {{-- Attached Card: Search + Inline Sequence Editor --}}
+        <div class="bg-white rounded-b-2xl rounded-tr-2xl border {{ $isLineSelected ? 'border-indigo-200' : 'border-slate-200' }} shadow-sm overflow-hidden relative z-0" style="border-top-left-radius:0">
+            @if($isLineSelected)
+            <div class="px-4 py-2.5 bg-indigo-50/70 border-b border-indigo-100 flex items-center justify-between flex-wrap gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Line {{ $selectedLine }}</span>
+                    <span class="text-xs font-extrabold text-indigo-900">Master Item Line Sub Assy</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-bold text-indigo-700">
+                    <span>Total Item: <strong>{{ $items->count() }}</strong></span>
+                </div>
+            </div>
+            @endif
+
+            {{-- Search & Filter --}}
+            <form method="GET" action="{{ route('sub_assy.items.index') }}" class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-white">
+                <input type="hidden" name="line" value="{{ $selectedLine }}">
+                <input type="text" name="q" value="{{ $search }}" placeholder="Cari nama item..."
+                       class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs w-56 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <select name="tipe" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="all" {{ $tipeFilter === 'all' ? 'selected' : '' }}>Semua Tipe Urutan</option>
+                    <option value="sequential" {{ $tipeFilter === 'sequential' ? 'selected' : '' }}>Sequential</option>
+                    <option value="independent" {{ $tipeFilter === 'independent' ? 'selected' : '' }}>Independent</option>
+                </select>
+                <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-bold hover:bg-slate-900">Filter</button>
+                @if ($search !== '' || $tipeFilter !== 'all')
+                    <a href="{{ route('sub_assy.items.index', ['line' => $selectedLine]) }}" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">Reset</a>
+                @endif
+            </form>
+
+            {{-- Table + Inline Sequence Editor --}}
+            <form method="POST" action="{{ route('sub_assy.items.sequence') }}">
+                @csrf
+                <div class="px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/70">
+                    <div class="text-xs text-slate-600 font-semibold">
+                        Menampilkan <strong class="text-slate-900">{{ $items->count() }}</strong> item
+                        @if ($isLineSelected)
+                            di <strong class="text-indigo-600">Line {{ $selectedLine }}</strong>
+                        @endif
+                    </div>
+                    @if ($items->count() > 0)
+                        <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">
+                            Simpan Perubahan Urutan
+                        </button>
+                    @endif
+                </div>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -164,7 +220,9 @@
                 </tbody>
             </table>
         </div>
-    </form>
+            </form>
+        </div>
+    </div>
 </div>
 
 {{-- Hidden Delete Form --}}
