@@ -236,7 +236,7 @@
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/70">
                             <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
-                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">JOB NO DELIVERY</th>
+                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">ITEM</th>
                             <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-28">
                                 @php $nextSort = ($sort ?? 'excel') === 'line' ? 'excel' : 'line'; @endphp
                                 <a href="{{ route('ppc.planning.sub_assy', array_merge(request()->except('page'), ['sort' => $nextSort])) }}"
@@ -248,27 +248,23 @@
                                     </span>
                                 </a>
                             </th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/80 w-32" title="Klik angka untuk mengedit Total">
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/80 w-36" title="Klik angka untuk mengedit QTY PPC">
                                 <span class="inline-flex items-center gap-1">
-                                    <span>Total</span>
+                                    <span>QTY PPC</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>
                                 </span>
                             </th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/PLT</th>
-                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider">CUSTOMER</th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">STOCK</th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">QTY/DAY</th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-32">STRANGE STOCK</th>
-                            <th class="px-4 py-3 text-left text-[10px] font-bold text-amber-700 uppercase tracking-wider bg-amber-50/70 min-w-[180px]" title="Klik untuk mengedit Keterangan">
-                                <span class="inline-flex items-center gap-1">
-                                    <span>KETERANGAN</span>
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>
-                                </span>
-                            </th>
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50/60 w-32">QTY PROD</th>
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-600 uppercase tracking-wider w-28">DIFF</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($items as $idx => $row)
+                            @php
+                                $qtyPpc = (int) ($row->qty_ppc ?? $row->total ?? 0);
+                                $qtyProd = (int) ($row->qty_prod ?? 0);
+                                $diff = $qtyProd - $qtyPpc;
+                            @endphp
                             <tr class="hover:bg-slate-50/70 transition-colors">
                                 <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
                                 <td class="px-4 py-2.5 text-xs font-semibold text-slate-700">{{ $row->job_no_delivery ?? '-' }}</td>
@@ -276,28 +272,20 @@
                                     <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-bold">{{ $row->line_raw ?? '-' }}</span>
                                 </td>
                                 <td class="px-2 py-1.5 text-center bg-red-50/40">
-                                    <input type="number" min="0" value="{{ (int) ($row->total ?? 0) }}"
-                                        data-id="{{ $row->id }}" data-field="total" data-orig="{{ (int) ($row->total ?? 0) }}"
+                                    <input type="number" min="0" value="{{ $qtyPpc }}"
+                                        data-id="{{ $row->id }}" data-field="total" data-orig="{{ $qtyPpc }}"
                                         onblur="saveSubAssyInline(this)"
                                         onkeydown="if(event.key==='Enter'){this.blur();}"
                                         class="w-24 text-center text-xs font-extrabold text-slate-800 bg-white/80 hover:bg-white focus:bg-white border border-dashed border-red-300 focus:border-red-500 rounded-lg px-2 py-1 outline-none transition-all">
                                 </td>
-                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_plt ?? 0 }}</td>
-                                <td class="px-4 py-2.5 text-xs font-medium text-slate-600">{{ $row->customer ?? '-' }}</td>
-                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->stock ?? 0 }}</td>
-                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->qty_day ?? 0 }}</td>
-                                <td class="px-4 py-2.5 text-center text-xs font-medium text-slate-600">{{ $row->strange_stock ?? '-' }}</td>
-                                <td class="px-2 py-1.5 bg-amber-50/30">
-                                    <input type="text" value="{{ $row->keterangan ?? '' }}" placeholder="Tambah keterangan..."
-                                        data-id="{{ $row->id }}" data-field="keterangan" data-orig="{{ $row->keterangan ?? '' }}"
-                                        onblur="saveSubAssyInline(this)"
-                                        onkeydown="if(event.key==='Enter'){this.blur();}"
-                                        class="w-full text-xs font-medium text-slate-700 placeholder:text-slate-300 bg-white/80 hover:bg-white focus:bg-white border border-dashed border-amber-300 focus:border-amber-500 rounded-lg px-2.5 py-1 outline-none transition-all">
+                                <td class="px-4 py-2.5 text-center text-xs font-bold text-indigo-700 bg-indigo-50/30">{{ number_format($qtyProd, 0, ',', '.') }}</td>
+                                <td class="px-4 py-2.5 text-center text-xs font-extrabold {{ $diff < 0 ? 'text-red-600' : ($diff > 0 ? 'text-emerald-600' : 'text-slate-500') }}">
+                                    {{ $diff > 0 ? '+' . number_format($diff, 0, ',', '.') : number_format($diff, 0, ',', '.') }}
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="px-6 py-16 text-center">
+                                <td colspan="6" class="px-6 py-16 text-center">
                                     <div class="flex flex-col items-center justify-center gap-2.5">
                                         <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

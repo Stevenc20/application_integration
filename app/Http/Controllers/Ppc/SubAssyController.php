@@ -49,18 +49,24 @@ class SubAssyController extends Controller
         }
 
         if ($activeTab === 'shift_1') {
-            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0 || (int) ($r->shift_1_qty_prod ?? 0) > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
-                    $clone->total = (int) $r->shift_1_qty;
+                    $clone->qty_ppc = (int) $r->shift_1_qty;
+                    $clone->qty_prod = (int) ($r->shift_1_qty_prod ?? 0);
+                    $clone->diff = $clone->qty_prod - $clone->qty_ppc;
+                    $clone->total = $clone->qty_ppc;
                     return $clone;
                 })
                 ->values();
         } elseif ($activeTab === 'shift_2') {
-            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0 || (int) ($r->shift_2_qty_prod ?? 0) > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
-                    $clone->total = (int) $r->shift_2_qty;
+                    $clone->qty_ppc = (int) $r->shift_2_qty;
+                    $clone->qty_prod = (int) ($r->shift_2_qty_prod ?? 0);
+                    $clone->diff = $clone->qty_prod - $clone->qty_ppc;
+                    $clone->total = $clone->qty_ppc;
                     return $clone;
                 })
                 ->values();
@@ -173,14 +179,25 @@ class SubAssyController extends Controller
             $reader = IOFactory::createReaderForFile($filePath);
             $reader->setReadDataOnly(true);
 
-            // Hanya muat sheet "QTY PPC" saja agar hemat RAM & tidak timeout
+            // Prioritaskan sheet "Q GANTT CHART", fallback ke "QTY PPC"
             $targetSheetName = null;
+            $isQGanttSheet = false;
             if (method_exists($reader, 'listWorksheetNames')) {
                 $sheetNames = $reader->listWorksheetNames($filePath);
                 foreach ($sheetNames as $name) {
-                    if (strtoupper(trim((string) $name)) === 'QTY PPC') {
+                    $normSheet = strtoupper(preg_replace('/\s+/', ' ', trim((string) $name)));
+                    if ($normSheet === 'Q GANTT CHART') {
                         $targetSheetName = $name;
+                        $isQGanttSheet = true;
                         break;
+                    }
+                }
+                if ($targetSheetName === null) {
+                    foreach ($sheetNames as $name) {
+                        if (strtoupper(trim((string) $name)) === 'QTY PPC') {
+                            $targetSheetName = $name;
+                            break;
+                        }
                     }
                 }
                 if ($targetSheetName !== null && method_exists($reader, 'setLoadSheetsOnly')) {
@@ -217,6 +234,143 @@ class SubAssyController extends Controller
             }
             $spreadsheet->disconnectWorksheets();
             unset($spreadsheet);
+
+            // Jika sheet adalah "Q GANTT CHART", parse layout SHFT 1 (QTY PPC, QTY PROD, DIFF) & SHFT 2
+            if ($isQGanttSheet) {
+                $ganttHeaderIdx = null;
+                $refJobCol = null;
+                $refLineCol = null;
+                $refPltCol = null;
+                $s1ItemCol = null;
+                $s1PpcCol = null;
+                $s1ProdCol = null;
+                $s2ItemCol = null;
+                $s2PpcCol = null;
+                $s2ProdCol = null;
+
+                $maxScan = min(20, count($rows));
+                for ($i = 0; $i < $maxScan; $i++) {
+                    $norm = array_map(fn ($v) => strtoupper(preg_replace('/\s+/', ' ', trim((string) $v))), $rows[$i] ?? []);
+                    foreach ($norm as $cIdx => $val) {
+                        if ($val === '') continue;
+                        if (str_contains($val, 'JOB NO')) $refJobCol = $cIdx;
+                        elseif ($val === 'LINE') $refLineCol = $cIdx;
+                        elseif (str_contains($val, 'QTY') && str_contains($val, 'PLT')) $refPltCol = $cIdx;
+                        elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*1$/', $val)) $s1ItemCol = $cIdx;
+                        elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*2$/', $val)) $s2ItemCol = $cIdx;
+                    }
+                    if ($s1ItemCol !== null || $s2ItemCol !== null) {
+                        $ganttHeaderIdx = $i;
+                        // Cari QTY PPC & QTY PROD setelah SHFT 1 (sebelum SHFT 2)
+                        if ($s1ItemCol !== null) {
+                            $limit = $s2ItemCol ?? count($norm);
+                            for ($c = $s1ItemCol + 1; $c < $limit; $c++) {
+                                if ($norm[$c] === 'QTY PPC' && $s1PpcCol === null) $s1PpcCol = $c;
+                                elseif ($norm[$c] === 'QTY PROD' && $s1ProdCol === null) $s1ProdCol = $c;
+                            }
+                        }
+                        // Cari QTY PPC & QTY PROD setelah SHFT 2
+                        if ($s2ItemCol !== null) {
+                            for ($c = $s2ItemCol + 1; $c < count($norm); $c++) {
+                                if ($norm[$c] === 'QTY PPC' && $s2PpcCol === null) $s2PpcCol = $c;
+                                elseif ($norm[$c] === 'QTY PROD' && $s2ProdCol === null) $s2ProdCol = $c;
+                            }
+                        }
+                        break;
+                    }
+                }
+
+                if ($ganttHeaderIdx === null) {
+                    return back()->with('error', 'Header SHFT 1 / SHFT 2 tidak ditemukan di sheet Q GANTT CHART.');
+                }
+
+                // Peta referensi LINE & QTY/PLT dari tabel kiri + fallback dari sub_assy_items
+                $refMap = [];
+                if ($refJobCol !== null) {
+                    for ($r = $ganttHeaderIdx + 1; $r < count($rows); $r++) {
+                        $jName = strtoupper(trim((string) ($rows[$r][$refJobCol] ?? '')));
+                        if ($jName === '') continue;
+                        $refMap[$jName] = [
+                            'line_raw' => $refLineCol !== null ? trim((string) ($rows[$r][$refLineCol] ?? '')) : null,
+                            'qty_plt' => $refPltCol !== null && is_numeric($rows[$r][$refPltCol] ?? null) ? (int) $rows[$r][$refPltCol] : 0,
+                        ];
+                    }
+                }
+                $masterItemLines = \App\Models\SubAssyItem::get(['nama_item', 'line_raw', 'palette'])
+                    ->keyBy(fn ($it) => strtoupper(trim($it->nama_item)));
+
+                $combined = [];
+                $rowOrder = 1;
+                for ($r = $ganttHeaderIdx + 1; $r < count($rows); $r++) {
+                    $row = $rows[$r];
+                    if ($s1ItemCol !== null) {
+                        $item1 = trim((string) ($row[$s1ItemCol] ?? ''));
+                        if ($item1 !== '') {
+                            $key = strtoupper($item1);
+                            $ppc1 = $s1PpcCol !== null && is_numeric($row[$s1PpcCol] ?? null) ? (int) round((float) $row[$s1PpcCol]) : 0;
+                            $prod1 = $s1ProdCol !== null && is_numeric($row[$s1ProdCol] ?? null) ? (int) round((float) $row[$s1ProdCol]) : 0;
+                            if (!isset($combined[$key])) {
+                                $combined[$key] = ['name' => $item1, 'row_no' => $rowOrder++, 's1_ppc' => 0, 's1_prod' => 0, 's2_ppc' => 0, 's2_prod' => 0];
+                            }
+                            $combined[$key]['s1_ppc'] += max(0, $ppc1);
+                            $combined[$key]['s1_prod'] += max(0, $prod1);
+                        }
+                    }
+                    if ($s2ItemCol !== null) {
+                        $item2 = trim((string) ($row[$s2ItemCol] ?? ''));
+                        if ($item2 !== '') {
+                            $key = strtoupper($item2);
+                            $ppc2 = $s2PpcCol !== null && is_numeric($row[$s2PpcCol] ?? null) ? (int) round((float) $row[$s2PpcCol]) : 0;
+                            $prod2 = $s2ProdCol !== null && is_numeric($row[$s2ProdCol] ?? null) ? (int) round((float) $row[$s2ProdCol]) : 0;
+                            if (!isset($combined[$key])) {
+                                $combined[$key] = ['name' => $item2, 'row_no' => $rowOrder++, 's1_ppc' => 0, 's1_prod' => 0, 's2_ppc' => 0, 's2_prod' => 0];
+                            }
+                            $combined[$key]['s2_ppc'] += max(0, $ppc2);
+                            $combined[$key]['s2_prod'] += max(0, $prod2);
+                        }
+                    }
+                }
+
+                $records = [];
+                $now = now();
+                $userId = Auth::id();
+                foreach ($combined as $key => $c) {
+                    if ($importMode === 'qty_only' && ($c['s1_ppc'] + $c['s1_prod'] + $c['s2_ppc'] + $c['s2_prod']) <= 0) {
+                        continue;
+                    }
+                    $lineRaw = $refMap[$key]['line_raw'] ?? ($masterItemLines[$key]->line_raw ?? null);
+                    $lineNum = ($lineRaw !== null && preg_match('/(\d+)/', (string) $lineRaw, $lm)) ? (int) $lm[1] : null;
+                    $qtyPlt = $refMap[$key]['qty_plt'] ?? (int) ($masterItemLines[$key]->palette ?? 0);
+
+                    $records[] = [
+                        'plan_date' => $planDate,
+                        'row_no' => $c['row_no'],
+                        'job_no_delivery' => $c['name'],
+                        'line_raw' => $lineRaw,
+                        'line_number' => $lineNum,
+                        'shift_1_qty' => $c['s1_ppc'],
+                        'shift_1_qty_prod' => $c['s1_prod'],
+                        'shift_2_qty' => $c['s2_ppc'],
+                        'shift_2_qty_prod' => $c['s2_prod'],
+                        'total' => $c['s1_ppc'] + $c['s2_ppc'],
+                        'qty_plt' => $qtyPlt,
+                        'imported_by' => $userId,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ];
+                }
+
+                DB::transaction(function () use ($planDate, $records) {
+                    SubAssyPlan::whereDate('plan_date', $planDate)->delete();
+                    foreach (array_chunk($records, 500) as $chunk) {
+                        SubAssyPlan::insert($chunk);
+                    }
+                });
+
+                return redirect()
+                    ->route('ppc.planning.sub_assy', ['date' => $planDate])
+                    ->with('success', 'Berhasil mengimpor ' . count($records) . ' item dari sheet Q GANTT CHART untuk tanggal ' . $planDate . '.');
+            }
 
             // Deteksi baris header (cari kolom JOB NO DELIVERY, LINE, SIF 1, SIF 2)
             $headerIdx = null;
