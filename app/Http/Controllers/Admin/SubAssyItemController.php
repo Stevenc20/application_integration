@@ -9,27 +9,30 @@ use Illuminate\Support\Facades\DB;
 
 class SubAssyItemController extends Controller
 {
+    public const LINE_OPTIONS = ['1', '1-CO', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+
     public function index(Request $request)
     {
-        $selectedLine = $request->get('line', 'all');
+        $lineOptions = self::LINE_OPTIONS;
+        $selectedLine = (string) $request->get('line', 'all');
         $search = trim((string) $request->get('q', ''));
         $tipeFilter = $request->get('tipe', 'all');
 
         $lineCounts = [];
-        $countsRaw = SubAssyItem::select('line_number', DB::raw('COUNT(*) as total'))
-            ->groupBy('line_number')
-            ->pluck('total', 'line_number')
+        $countsRaw = SubAssyItem::select('line_raw', DB::raw('COUNT(*) as total'))
+            ->groupBy('line_raw')
+            ->pluck('total', 'line_raw')
             ->toArray();
 
-        for ($i = 1; $i <= 14; $i++) {
-            $lineCounts[$i] = (int) ($countsRaw[$i] ?? 0);
+        foreach ($lineOptions as $opt) {
+            $lineCounts[$opt] = (int) ($countsRaw[$opt] ?? 0);
         }
         $totalAll = SubAssyItem::count();
 
         $query = SubAssyItem::query();
 
-        if ($selectedLine !== 'all' && is_numeric($selectedLine)) {
-            $query->where('line_number', (int) $selectedLine);
+        if ($selectedLine !== 'all' && in_array($selectedLine, $lineOptions, true)) {
+            $query->where('line_raw', $selectedLine);
         }
 
         if ($tipeFilter === 'sequential' || $tipeFilter === 'independent') {
@@ -42,12 +45,14 @@ class SubAssyItemController extends Controller
 
         $items = $query
             ->orderByRaw('COALESCE(line_number, 999) ASC')
+            ->orderBy('line_raw', 'ASC')
             ->orderBy('production_order', 'ASC')
             ->orderBy('nama_item', 'ASC')
             ->get();
 
         return view('sub_assy.items', compact(
             'items',
+            'lineOptions',
             'selectedLine',
             'search',
             'tipeFilter',
@@ -60,13 +65,15 @@ class SubAssyItemController extends Controller
     {
         $validated = $request->validate([
             'nama_item' => 'required|string|max:100',
-            'line_number' => 'required|integer|min:1|max:14',
+            'line_raw' => 'required|in:' . implode(',', self::LINE_OPTIONS),
             'production_order' => 'nullable|integer|min:0',
             'tipe_urutan' => 'required|in:sequential,independent',
             'palette' => 'nullable|integer|min:0',
         ]);
 
         $namaItem = trim($validated['nama_item']);
+        $lineRaw = $validated['line_raw'];
+        $lineNumber = preg_match('/(\d+)/', $lineRaw, $m) ? (int) $m[1] : null;
         $tipeUrutan = $validated['tipe_urutan'];
         $productionOrder = $tipeUrutan === 'independent'
             ? 999
@@ -74,8 +81,8 @@ class SubAssyItemController extends Controller
 
         SubAssyItem::create([
             'nama_item' => $namaItem,
-            'line_number' => (int) $validated['line_number'],
-            'line_raw' => (string) $validated['line_number'],
+            'line_number' => $lineNumber,
+            'line_raw' => $lineRaw,
             'production_order' => $productionOrder,
             'tipe_urutan' => $tipeUrutan,
             'palette' => (int) ($validated['palette'] ?? 0),
@@ -83,21 +90,23 @@ class SubAssyItemController extends Controller
         ]);
 
         return redirect()
-            ->route('sub_assy.items.index', ['line' => $validated['line_number']])
-            ->with('success', "Item '{$namaItem}' berhasil ditambahkan ke Line {$validated['line_number']}.");
+            ->route('sub_assy.items.index', ['line' => $lineRaw])
+            ->with('success', "Item '{$namaItem}' berhasil ditambahkan ke Line {$lineRaw}.");
     }
 
     public function update(Request $request, SubAssyItem $item)
     {
         $validated = $request->validate([
             'nama_item' => 'required|string|max:100',
-            'line_number' => 'required|integer|min:1|max:14',
+            'line_raw' => 'required|in:' . implode(',', self::LINE_OPTIONS),
             'production_order' => 'nullable|integer|min:0',
             'tipe_urutan' => 'required|in:sequential,independent',
             'palette' => 'nullable|integer|min:0',
         ]);
 
         $namaItem = trim($validated['nama_item']);
+        $lineRaw = $validated['line_raw'];
+        $lineNumber = preg_match('/(\d+)/', $lineRaw, $m) ? (int) $m[1] : null;
         $tipeUrutan = $validated['tipe_urutan'];
         $productionOrder = $tipeUrutan === 'independent'
             ? 999
@@ -105,8 +114,8 @@ class SubAssyItemController extends Controller
 
         $item->update([
             'nama_item' => $namaItem,
-            'line_number' => (int) $validated['line_number'],
-            'line_raw' => (string) $validated['line_number'],
+            'line_number' => $lineNumber,
+            'line_raw' => $lineRaw,
             'production_order' => $productionOrder,
             'tipe_urutan' => $tipeUrutan,
             'palette' => (int) ($validated['palette'] ?? 0),

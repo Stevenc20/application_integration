@@ -28,9 +28,24 @@ class SubAssyController extends Controller
         $totalShift2 = (int) $allRows->sum('shift_2_qty');
         $totalCombined = $totalShift1 + $totalShift2;
 
+        $lineKeys = ['1', '1-CO', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+        $resolveLineKey = function ($r): string {
+            $raw = strtoupper(trim((string) ($r->line_raw ?? '')));
+            if (preg_match('/1\s*-?\s*CO/', $raw)) {
+                return '1-CO';
+            }
+            if ($r->line_number !== null) {
+                return (string) (int) $r->line_number;
+            }
+            if (preg_match('/(\d+)/', $raw, $lm)) {
+                return (string) (int) $lm[1];
+            }
+            return '';
+        };
+
         $lineCounts = [];
-        for ($i = 1; $i <= 14; $i++) {
-            $lineCounts[$i] = (int) $allRows->where('line_number', $i)->sum('total');
+        foreach ($lineKeys as $lk) {
+            $lineCounts[$lk] = (int) $allRows->filter(fn ($r) => $resolveLineKey($r) === $lk)->sum('total');
         }
 
         if ($activeTab === 'shift_1') {
@@ -49,9 +64,9 @@ class SubAssyController extends Controller
                     return $clone;
                 })
                 ->values();
-        } elseif (preg_match('/^line_(\d+)$/', $activeTab, $m)) {
-            $lineNo = (int) $m[1];
-            $filtered = $allRows->where('line_number', $lineNo)->values();
+        } elseif (preg_match('/^line_(.+)$/', $activeTab, $m)) {
+            $lineKey = $m[1];
+            $filtered = $allRows->filter(fn ($r) => $resolveLineKey($r) === $lineKey)->values();
         } else {
             $filtered = $allRows->values();
         }

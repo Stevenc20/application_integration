@@ -61,7 +61,7 @@
     </style>
 
     @php
-        $isLineSelected = ($selectedLine !== 'all' && is_numeric($selectedLine));
+        $isLineSelected = ($selectedLine !== 'all' && in_array($selectedLine, $lineOptions, true));
     @endphp
 
     <div>
@@ -81,17 +81,17 @@
 
             <div class="sa-tabs-line-card">
                 <div class="sa-tabs-line-title">
-                    <span>Master Item Sub Assy (Line 1 – 14)</span>
+                    <span>Master Item Sub Assy (Line 1, 1-CO – 14)</span>
                 </div>
                 <div class="sa-tabs-group">
-                    @for ($i = 1; $i <= 14; $i++)
-                        @php $isActive = ((string)$selectedLine === (string)$i); @endphp
-                        <a href="{{ route('sub_assy.items.index', ['line' => $i, 'q' => $search, 'tipe' => $tipeFilter]) }}"
+                    @foreach ($lineOptions as $opt)
+                        @php $isActive = ((string)$selectedLine === (string)$opt); @endphp
+                        <a href="{{ route('sub_assy.items.index', ['line' => $opt, 'q' => $search, 'tipe' => $tipeFilter]) }}"
                            class="sa-tab is-line {{ $isActive ? 'is-active' : '' }}">
-                            <span>L{{ $i }}</span>
-                            <span class="sa-badge">{{ number_format($lineCounts[$i] ?? 0, 0, ',', '.') }}</span>
+                            <span>L{{ $opt }}</span>
+                            <span class="sa-badge">{{ number_format($lineCounts[$opt] ?? 0, 0, ',', '.') }}</span>
                         </a>
-                    @endfor
+                    @endforeach
                 </div>
             </div>
         </div>
@@ -162,7 +162,7 @@
                             <td class="px-4 py-2.5 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
                             <td class="px-4 py-2.5">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">
-                                    Line {{ $item->line_number ?? '-' }}
+                                    Line {{ $item->line_raw ?: ($item->line_number ?? '-') }}
                                 </span>
                             </td>
                             <td class="px-4 py-2.5 font-bold text-slate-800">
@@ -251,11 +251,11 @@
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">Line</label>
-                    <select name="line_number" id="modalLineNumber" required
+                    <select name="line_raw" id="modalLineRaw" required
                             class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500">
-                        @for ($i = 1; $i <= 14; $i++)
-                            <option value="{{ $i }}" {{ (string)$selectedLine === (string)$i ? 'selected' : '' }}>Line {{ $i }}</option>
-                        @endfor
+                        @foreach ($lineOptions as $opt)
+                            <option value="{{ $opt }}" {{ (string)$selectedLine === (string)$opt ? 'selected' : '' }}>Line {{ $opt }}</option>
+                        @endforeach
                     </select>
                 </div>
                 <div>
@@ -329,7 +329,7 @@ function openEditModal(item) {
     document.getElementById('itemForm').action = "{{ url('/sub-assy/items') }}/" + item.id;
     document.getElementById('formMethod').value = 'PUT';
     document.getElementById('modalNamaItem').value = item.nama_item;
-    document.getElementById('modalLineNumber').value = item.line_number || 1;
+    document.getElementById('modalLineRaw').value = item.line_raw || (item.line_number ? String(item.line_number) : '1');
     document.getElementById('modalPalette').value = item.palette || 0;
     document.getElementById('modalTipeUrutan').value = item.tipe_urutan || 'sequential';
     document.getElementById('modalOrder').value = item.production_order ?? 999;

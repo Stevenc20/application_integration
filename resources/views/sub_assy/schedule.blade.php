@@ -77,7 +77,7 @@
                 ['key' => 'shift_2', 'label' => 'Shift 2', 'count' => $totalShift2],
             ];
             $isLineTab = str_starts_with($activeTab, 'line_');
-            $activeLineNo = $isLineTab ? (int) str_replace('line_', '', $activeTab) : null;
+            $activeLineNo = $isLineTab ? str_replace('line_', '', $activeTab) : null;
         @endphp
         <div>
             <div class="sa-tabs-wrap select-none">
@@ -99,7 +99,7 @@
 
                 <div class="sa-tabs-line-card">
                     <div class="sa-tabs-line-title">
-                        <span>Schedule Sub Assy (Line 1 – 14)</span>
+                        <span>Schedule Sub Assy (Line 1, 1-CO – 14)</span>
                     </div>
                     <div class="sa-tabs-group">
                         @foreach($lineCounts as $lineNo => $cnt)
