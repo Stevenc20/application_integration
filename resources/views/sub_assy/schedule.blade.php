@@ -201,7 +201,7 @@
                                 <th rowspan="2" class="px-3 py-2.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider whitespace-nowrap">MP</th>
                                 <th colspan="2" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">PLAN</th>
                                 <th colspan="4" class="px-3 py-1.5 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">ACTUAL</th>
-                                @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty() && !empty($ganttSlots))
+                                @if(!empty($ganttSlots))
                                     @foreach($ganttSlots as $slot)
                                         <th rowspan="2" class="px-1.5 py-2 text-center text-[10px] font-mono font-bold border-l border-slate-200 whitespace-nowrap {{ $slot['is_break'] ? 'bg-amber-50 text-amber-700' : 'text-slate-500' }}" style="min-width: 44px;">
                                             {{ $slot['label'] }}
@@ -286,6 +286,11 @@
                                     <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_finish ?? '-' }}</td>
                                     <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_tpt ?? '-' }}</td>
                                     <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-500">{{ $row->actual_qty ?? '-' }}</td>
+                                    @if(!empty($ganttSlots))
+                                        @foreach($ganttSlots as $slot)
+                                            <td class="p-0 border-l border-slate-100 {{ $slot['is_break'] ? 'bg-amber-50/70' : '' }}"></td>
+                                        @endforeach
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>
