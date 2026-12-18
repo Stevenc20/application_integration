@@ -179,14 +179,14 @@ class SubAssyController extends Controller
             $reader = IOFactory::createReaderForFile($filePath);
             $reader->setReadDataOnly(true);
 
-            // Prioritaskan sheet "Q GANTT CHART", fallback ke "QTY PPC"
+            // Prioritaskan sheet "Q GANTT CHART" (atau sheet yang mengandung "GANTT"), fallback ke "QTY PPC"
             $targetSheetName = null;
             $isQGanttSheet = false;
             if (method_exists($reader, 'listWorksheetNames')) {
                 $sheetNames = $reader->listWorksheetNames($filePath);
                 foreach ($sheetNames as $name) {
                     $normSheet = strtoupper(preg_replace('/\s+/', ' ', trim((string) $name)));
-                    if ($normSheet === 'Q GANTT CHART') {
+                    if ($normSheet === 'Q GANTT CHART' || str_contains($normSheet, 'GANTT')) {
                         $targetSheetName = $name;
                         $isQGanttSheet = true;
                         break;
@@ -211,6 +211,10 @@ class SubAssyController extends Controller
             $sheet = $targetSheetName !== null
                 ? ($spreadsheet->getSheetByName($targetSheetName) ?? $spreadsheet->getActiveSheet())
                 : $spreadsheet->getActiveSheet();
+
+            if (!$isQGanttSheet && str_contains(strtoupper((string) $sheet->getTitle()), 'GANTT')) {
+                $isQGanttSheet = true;
+            }
 
             // Baca nilai sel menggunakan cached formula value (getOldCalculatedValue) agar tidak hitung ulang formula lintas sheet
             $rows = [];
