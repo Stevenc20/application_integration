@@ -186,7 +186,7 @@ class SubAssyController extends Controller
                 $sheetNames = $reader->listWorksheetNames($filePath);
                 foreach ($sheetNames as $name) {
                     $normSheet = strtoupper(preg_replace('/\s+/', ' ', trim((string) $name)));
-                    if ($normSheet === 'Q GANTT CHART' || str_contains($normSheet, 'GANTT')) {
+                    if ($normSheet === 'Q' || $normSheet === 'Q GANTT CHART' || str_contains($normSheet, 'GANTT')) {
                         $targetSheetName = $name;
                         $isQGanttSheet = true;
                         break;
@@ -239,54 +239,64 @@ class SubAssyController extends Controller
             $spreadsheet->disconnectWorksheets();
             unset($spreadsheet);
 
-            // Jika sheet adalah "Q GANTT CHART", parse layout SHFT 1 (QTY PPC, QTY PROD, DIFF) & SHFT 2
-            if ($isQGanttSheet) {
-                $ganttHeaderIdx = null;
-                $refJobCol = null;
-                $refLineCol = null;
-                $refPltCol = null;
-                $s1ItemCol = null;
-                $s1PpcCol = null;
-                $s1ProdCol = null;
-                $s2ItemCol = null;
-                $s2PpcCol = null;
-                $s2ProdCol = null;
+            // Deteksi layout Q GANTT CHART (SHFT 1 / SHFT 2 + QTY PPC / QTY PROD) di sheet manapun yang dimuat
+            $ganttHeaderIdx = null;
+            $refJobCol = null;
+            $refLineCol = null;
+            $refPltCol = null;
+            $s1ItemCol = null;
+            $s1PpcCol = null;
+            $s1ProdCol = null;
+            $s2ItemCol = null;
+            $s2PpcCol = null;
+            $s2ProdCol = null;
 
-                $maxScan = min(20, count($rows));
-                for ($i = 0; $i < $maxScan; $i++) {
-                    $norm = array_map(fn ($v) => strtoupper(preg_replace('/\s+/', ' ', trim((string) $v))), $rows[$i] ?? []);
-                    foreach ($norm as $cIdx => $val) {
-                        if ($val === '') continue;
-                        if (str_contains($val, 'JOB NO')) $refJobCol = $cIdx;
-                        elseif ($val === 'LINE') $refLineCol = $cIdx;
-                        elseif (str_contains($val, 'QTY') && str_contains($val, 'PLT')) $refPltCol = $cIdx;
-                        elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*1$/', $val)) $s1ItemCol = $cIdx;
-                        elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*2$/', $val)) $s2ItemCol = $cIdx;
+            $maxScanGantt = min(25, count($rows));
+            for ($i = 0; $i < $maxScanGantt; $i++) {
+                $norm = array_map(fn ($v) => strtoupper(preg_replace('/\s+/', ' ', trim((string) $v))), $rows[$i] ?? []);
+                $tmpS1 = null;
+                $tmpS2 = null;
+                foreach ($norm as $cIdx => $val) {
+                    if ($val === '') continue;
+                    if (str_contains($val, 'JOB NO')) $refJobCol = $cIdx;
+                    elseif ($val === 'LINE') $refLineCol = $cIdx;
+                    elseif (str_contains($val, 'QTY') && str_contains($val, 'PLT')) $refPltCol = $cIdx;
+                    elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*1$/', $val)) $tmpS1 = $cIdx;
+                    elseif (preg_match('/^(SHFT|SHIFT|SIF)\s*2$/', $val)) $tmpS2 = $cIdx;
+                }
+                if ($tmpS1 !== null || $tmpS2 !== null) {
+                    $tmpS1Ppc = null;
+                    $tmpS1Prod = null;
+                    $tmpS2Ppc = null;
+                    $tmpS2Prod = null;
+                    if ($tmpS1 !== null) {
+                        $limit = $tmpS2 ?? count($norm);
+                        for ($c = $tmpS1 + 1; $c < $limit; $c++) {
+                            if ($norm[$c] === 'QTY PPC' && $tmpS1Ppc === null) $tmpS1Ppc = $c;
+                            elseif ($norm[$c] === 'QTY PROD' && $tmpS1Prod === null) $tmpS1Prod = $c;
+                        }
                     }
-                    if ($s1ItemCol !== null || $s2ItemCol !== null) {
+                    if ($tmpS2 !== null) {
+                        for ($c = $tmpS2 + 1; $c < count($norm); $c++) {
+                            if ($norm[$c] === 'QTY PPC' && $tmpS2Ppc === null) $tmpS2Ppc = $c;
+                            elseif ($norm[$c] === 'QTY PROD' && $tmpS2Prod === null) $tmpS2Prod = $c;
+                        }
+                    }
+                    // Pastikan ini memang layout Q GANTT CHART (ada kolom QTY PPC atau QTY PROD di samping SHFT 1/2)
+                    if ($tmpS1Ppc !== null || $tmpS1Prod !== null || $tmpS2Ppc !== null || $tmpS2Prod !== null) {
                         $ganttHeaderIdx = $i;
-                        // Cari QTY PPC & QTY PROD setelah SHFT 1 (sebelum SHFT 2)
-                        if ($s1ItemCol !== null) {
-                            $limit = $s2ItemCol ?? count($norm);
-                            for ($c = $s1ItemCol + 1; $c < $limit; $c++) {
-                                if ($norm[$c] === 'QTY PPC' && $s1PpcCol === null) $s1PpcCol = $c;
-                                elseif ($norm[$c] === 'QTY PROD' && $s1ProdCol === null) $s1ProdCol = $c;
-                            }
-                        }
-                        // Cari QTY PPC & QTY PROD setelah SHFT 2
-                        if ($s2ItemCol !== null) {
-                            for ($c = $s2ItemCol + 1; $c < count($norm); $c++) {
-                                if ($norm[$c] === 'QTY PPC' && $s2PpcCol === null) $s2PpcCol = $c;
-                                elseif ($norm[$c] === 'QTY PROD' && $s2ProdCol === null) $s2ProdCol = $c;
-                            }
-                        }
+                        $s1ItemCol = $tmpS1;
+                        $s1PpcCol = $tmpS1Ppc;
+                        $s1ProdCol = $tmpS1Prod;
+                        $s2ItemCol = $tmpS2;
+                        $s2PpcCol = $tmpS2Ppc;
+                        $s2ProdCol = $tmpS2Prod;
                         break;
                     }
                 }
+            }
 
-                if ($ganttHeaderIdx === null) {
-                    return back()->with('error', 'Header SHFT 1 / SHFT 2 tidak ditemukan di sheet Q GANTT CHART.');
-                }
+            if ($ganttHeaderIdx !== null) {
 
                 // Peta referensi LINE & QTY/PLT dari tabel kiri + fallback dari sub_assy_items
                 $refMap = [];
