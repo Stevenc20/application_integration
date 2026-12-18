@@ -303,38 +303,6 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
-                            @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty())
-                                @foreach($generatedSchedules as $idx => $sched)
-                                    @php
-                                        $tptMin = round(($sched->duration_seconds ?? 0) / 60, 1);
-                                        $tptHour = round(($sched->duration_seconds ?? 0) / 3600, 2);
-                                    @endphp
-                                    <tr class="hover:bg-slate-50/70 transition-colors">
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
-                                        <td class="px-3 py-2.5 text-xs font-bold text-slate-800 whitespace-nowrap">
-                                            {{ $sched->item->nama_item ?? '-' }}
-                                            @if($sched->source_type !== 'ppc')
-                                                <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase">{{ $sched->source_type }}</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($sched->quantity, 0, ',', '.') }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-indigo-700 whitespace-nowrap">{{ $sched->machine->nama_mesin ?? '-' }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->spot ?? 0 }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">0</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $sched->cycle_time }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->add_proses ?? 0 }}</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptMin }}</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptHour }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-bold text-emerald-700 whitespace-nowrap">{{ $sched->employee->nama_pegawai ?? '-' }}</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->start_time ? $sched->start_time->format('H:i') : '-' }}</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->end_time ? $sched->end_time->format('H:i') : '-' }}</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
-                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
-                                    </tr>
-                                @endforeach
-                            @else
                             @forelse($items as $idx => $row)
                                 @php
                                     $qtyPpc = (int) ($row->qty_ppc ?? 0);
@@ -362,7 +330,6 @@
                                     </td>
                                 </tr>
                             @endforelse
-                            @endif
                         </tbody>
                     </table>
                     @endif

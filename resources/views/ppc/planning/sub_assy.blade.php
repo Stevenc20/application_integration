@@ -232,12 +232,12 @@
                     </tbody>
                 </table>
                 @else
-                <table class="w-full max-w-3xl border-collapse">
+                <table class="w-full border-collapse" style="table-layout: fixed;">
                     <thead>
                         <tr class="border-b border-slate-200 bg-slate-50/70">
-                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-12">NO</th>
-                            <th class="px-3 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider w-52">ITEM</th>
-                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider w-24">
+                            <th class="px-3 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider" style="width: 56px;">NO</th>
+                            <th class="px-4 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider" style="width: 170px;">ITEM</th>
+                            <th class="px-3 py-3 text-left text-[10px] font-bold text-slate-500 uppercase tracking-wider" style="width: 160px;">
                                 @php $nextSort = ($sort ?? 'excel') === 'line' ? 'excel' : 'line'; @endphp
                                 <a href="{{ route('ppc.planning.sub_assy', array_merge(request()->except('page'), ['sort' => $nextSort])) }}"
                                    class="inline-flex items-center gap-1 hover:text-red-600 transition-colors"
@@ -248,14 +248,14 @@
                                     </span>
                                 </a>
                             </th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/80 w-36" title="Klik angka untuk mengedit QTY PPC">
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-red-600 uppercase tracking-wider bg-red-50/60" title="Klik angka untuk mengedit QTY PPC">
                                 <span class="inline-flex items-center gap-1">
                                     <span>QTY PPC</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 112.828 2.828L11.828 15.828a2 2 0 01-1.414.586H8v-2.414a2 2 0 01.586-1.414z"/></svg>
                                 </span>
                             </th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-indigo-600 uppercase tracking-wider bg-indigo-50/60 w-32">QTY PROD</th>
-                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-600 uppercase tracking-wider w-28">DIFF</th>
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">QTY PROD</th>
+                            <th class="px-4 py-3 text-center text-[10px] font-bold text-slate-500 uppercase tracking-wider">DIFF</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
