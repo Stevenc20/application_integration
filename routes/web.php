@@ -156,12 +156,28 @@ Route::middleware(['auth','role:admin,supervisor,ppc'])->prefix('admin')->name('
 Route::middleware(['auth', 'role:admin,supervisor,ppc'])->prefix('sub-assy')->name('sub_assy.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'subAssyDashboard'])->name('dashboard');
     Route::get('/schedule', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'index'])->name('schedule');
-    Route::get('/man-power', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'manPower'])->name('man_power');
+    Route::post('/schedule/generate', [\App\Http\Controllers\Admin\SubAssyScheduleController::class, 'generate'])->name('schedule.generate');
+    Route::get('/man-power', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'index'])->name('man_power');
+    Route::post('/man-power/employees', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'store'])->name('man_power.store');
+    Route::put('/man-power/employees/{employee}', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'update'])->name('man_power.update');
+    Route::delete('/man-power/employees/{employee}', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'destroy'])->name('man_power.destroy');
+    Route::post('/man-power/employees/{employee}/skills', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'syncSkills'])->name('man_power.skills');
+    Route::post('/man-power/shifts', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'storeShift'])->name('man_power.shifts.store');
+    Route::delete('/man-power/shifts/{shiftSetting}', [\App\Http\Controllers\Admin\SubAssyManPowerController::class, 'destroyShift'])->name('man_power.shifts.destroy');
     Route::get('/items', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'index'])->name('items.index');
     Route::post('/items', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'store'])->name('items.store');
     Route::put('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'update'])->name('items.update');
     Route::delete('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'destroy'])->name('items.destroy');
     Route::post('/items/sequence', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'saveSequence'])->name('items.sequence');
+    Route::get('/machines', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'index'])->name('machines.index');
+    Route::post('/machines', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'store'])->name('machines.store');
+    Route::put('/machines/{machine}', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'update'])->name('machines.update');
+    Route::delete('/machines/{machine}', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'destroy'])->name('machines.destroy');
+    Route::post('/machines/{machine}/capabilities', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'syncCapabilities'])->name('machines.capabilities');
+    Route::get('/operations', [\App\Http\Controllers\Admin\SubAssyOperationController::class, 'index'])->name('operations.index');
+    Route::post('/operations', [\App\Http\Controllers\Admin\SubAssyOperationController::class, 'store'])->name('operations.store');
+    Route::put('/operations/{operation}', [\App\Http\Controllers\Admin\SubAssyOperationController::class, 'update'])->name('operations.update');
+    Route::delete('/operations/{operation}', [\App\Http\Controllers\Admin\SubAssyOperationController::class, 'destroy'])->name('operations.destroy');
 });
 // SUPER ADMIN
 Route::middleware(['auth', 'role:superadmin'])->prefix('super-admin')->name('super-admin.')->group(function () {

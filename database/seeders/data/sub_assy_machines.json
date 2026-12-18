@@ -1,0 +1,933 @@
+[
+    {
+        "legacy_id": 18,
+        "nama_mesin": "PN-38",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            62,
+            63,
+            64,
+            65
+        ]
+    },
+    {
+        "legacy_id": 46,
+        "nama_mesin": "PN-34",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            66,
+            67,
+            68,
+            71,
+            76,
+            77,
+            151,
+            311
+        ]
+    },
+    {
+        "legacy_id": 47,
+        "nama_mesin": "LAS CO-1",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            69,
+            70,
+            71
+        ]
+    },
+    {
+        "legacy_id": 48,
+        "nama_mesin": "SG-28",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            72,
+            73,
+            74
+        ]
+    },
+    {
+        "legacy_id": 49,
+        "nama_mesin": "PN-21",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            75
+        ]
+    },
+    {
+        "legacy_id": 50,
+        "nama_mesin": "TABLE A",
+        "line_raw": "1-CO",
+        "line_number": 1,
+        "item_legacy_ids": [
+            78,
+            80
+        ]
+    },
+    {
+        "legacy_id": 51,
+        "nama_mesin": "TABLE B",
+        "line_raw": "1-CO",
+        "line_number": 1,
+        "item_legacy_ids": [
+            79,
+            81
+        ]
+    },
+    {
+        "legacy_id": 52,
+        "nama_mesin": "PN-33",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            82,
+            83
+        ]
+    },
+    {
+        "legacy_id": 53,
+        "nama_mesin": "PN-32",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            82,
+            83
+        ]
+    },
+    {
+        "legacy_id": 54,
+        "nama_mesin": "SG-27",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            82,
+            83
+        ]
+    },
+    {
+        "legacy_id": 55,
+        "nama_mesin": "SW-6",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            82
+        ]
+    },
+    {
+        "legacy_id": 56,
+        "nama_mesin": "PLT + MRK",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            82,
+            83
+        ]
+    },
+    {
+        "legacy_id": 57,
+        "nama_mesin": "PN-36",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            84,
+            85,
+            86,
+            87,
+            88,
+            89,
+            90,
+            91,
+            92,
+            93,
+            94,
+            95,
+            96,
+            97,
+            98,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104
+        ]
+    },
+    {
+        "legacy_id": 58,
+        "nama_mesin": "SG-30",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            84,
+            87,
+            88,
+            90
+        ]
+    },
+    {
+        "legacy_id": 59,
+        "nama_mesin": "SG-29",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            85,
+            86,
+            89,
+            91
+        ]
+    },
+    {
+        "legacy_id": 60,
+        "nama_mesin": "PN-2",
+        "line_raw": "1",
+        "line_number": 1,
+        "item_legacy_ids": [
+            105,
+            106,
+            107,
+            110,
+            259,
+            260
+        ]
+    },
+    {
+        "legacy_id": 61,
+        "nama_mesin": "PN-1A",
+        "line_raw": "1",
+        "line_number": 1,
+        "item_legacy_ids": [
+            106,
+            107,
+            108,
+            109
+        ]
+    },
+    {
+        "legacy_id": 62,
+        "nama_mesin": "PN-4",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            111,
+            112,
+            113,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            124,
+            125
+        ]
+    },
+    {
+        "legacy_id": 63,
+        "nama_mesin": "PN-5",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            111,
+            112,
+            114,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121,
+            125,
+            126,
+            127,
+            128,
+            129,
+            130
+        ]
+    },
+    {
+        "legacy_id": 64,
+        "nama_mesin": "SG-3",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            111,
+            112,
+            113,
+            114,
+            115,
+            116,
+            117,
+            119
+        ]
+    },
+    {
+        "legacy_id": 65,
+        "nama_mesin": "SG-2",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            111,
+            112,
+            113
+        ]
+    },
+    {
+        "legacy_id": 66,
+        "nama_mesin": "PN-6",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            112,
+            113,
+            114,
+            115,
+            116,
+            118,
+            119,
+            120,
+            123
+        ]
+    },
+    {
+        "legacy_id": 67,
+        "nama_mesin": "PN-8",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            112,
+            113,
+            120,
+            122
+        ]
+    },
+    {
+        "legacy_id": 68,
+        "nama_mesin": "SG-1",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            112,
+            113,
+            116,
+            117,
+            118,
+            119,
+            120,
+            121
+        ]
+    },
+    {
+        "legacy_id": 69,
+        "nama_mesin": "PN-7",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            113,
+            118,
+            120,
+            122
+        ]
+    },
+    {
+        "legacy_id": 72,
+        "nama_mesin": "PN-13",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            65
+        ]
+    },
+    {
+        "legacy_id": 73,
+        "nama_mesin": "PN-39",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            76,
+            77
+        ]
+    },
+    {
+        "legacy_id": 74,
+        "nama_mesin": "ROBOT 9",
+        "line_raw": "7",
+        "line_number": 7,
+        "item_legacy_ids": [
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278
+        ]
+    },
+    {
+        "legacy_id": 84,
+        "nama_mesin": "PN-20",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            152,
+            153,
+            154,
+            155,
+            156,
+            174,
+            175,
+            176,
+            177,
+            178
+        ]
+    },
+    {
+        "legacy_id": 85,
+        "nama_mesin": "PN-9",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            152,
+            153,
+            154,
+            155,
+            156
+        ]
+    },
+    {
+        "legacy_id": 87,
+        "nama_mesin": "ROBOT 1",
+        "line_raw": "10",
+        "line_number": 10,
+        "item_legacy_ids": [
+            247,
+            255,
+            257
+        ]
+    },
+    {
+        "legacy_id": 88,
+        "nama_mesin": "ROBOT 4",
+        "line_raw": "10",
+        "line_number": 10,
+        "item_legacy_ids": [
+            247,
+            248,
+            249,
+            250,
+            251,
+            252,
+            256,
+            257,
+            258
+        ]
+    },
+    {
+        "legacy_id": 90,
+        "nama_mesin": "ROBOT 8",
+        "line_raw": "7",
+        "line_number": 7,
+        "item_legacy_ids": [
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            271,
+            272,
+            273,
+            274,
+            275,
+            276,
+            277,
+            278
+        ]
+    },
+    {
+        "legacy_id": 91,
+        "nama_mesin": "PN-14",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            153,
+            154,
+            155,
+            156
+        ]
+    },
+    {
+        "legacy_id": 92,
+        "nama_mesin": "SG-4",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            157,
+            173
+        ]
+    },
+    {
+        "legacy_id": 93,
+        "nama_mesin": "PN-10",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            158,
+            168,
+            169,
+            170,
+            171
+        ]
+    },
+    {
+        "legacy_id": 94,
+        "nama_mesin": "PN-18",
+        "line_raw": "3",
+        "line_number": 3,
+        "item_legacy_ids": [
+            179,
+            181,
+            182,
+            183,
+            184,
+            185,
+            186
+        ]
+    },
+    {
+        "legacy_id": 95,
+        "nama_mesin": "PN-28",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            159,
+            187,
+            190,
+            191,
+            192,
+            317,
+            318
+        ]
+    },
+    {
+        "legacy_id": 96,
+        "nama_mesin": "PN-19",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            180,
+            188,
+            203,
+            204,
+            205,
+            206,
+            207,
+            208,
+            209,
+            210,
+            211
+        ]
+    },
+    {
+        "legacy_id": 98,
+        "nama_mesin": "PN-29",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            159,
+            187,
+            188,
+            190,
+            191,
+            192,
+            211
+        ]
+    },
+    {
+        "legacy_id": 100,
+        "nama_mesin": "SG-23",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            190,
+            192
+        ]
+    },
+    {
+        "legacy_id": 101,
+        "nama_mesin": "PN-26",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            193,
+            195,
+            196,
+            197
+        ]
+    },
+    {
+        "legacy_id": 102,
+        "nama_mesin": "PN-27",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            193,
+            194,
+            195,
+            196,
+            197
+        ]
+    },
+    {
+        "legacy_id": 103,
+        "nama_mesin": "PN-25",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            193,
+            194,
+            195,
+            196
+        ]
+    },
+    {
+        "legacy_id": 104,
+        "nama_mesin": "SG-21",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            193,
+            243,
+            244,
+            245,
+            246
+        ]
+    },
+    {
+        "legacy_id": 105,
+        "nama_mesin": "PN-24",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            198,
+            199,
+            200,
+            201,
+            202
+        ]
+    },
+    {
+        "legacy_id": 106,
+        "nama_mesin": "SG-08",
+        "line_raw": "4",
+        "line_number": 4,
+        "item_legacy_ids": [
+            211
+        ]
+    },
+    {
+        "legacy_id": 107,
+        "nama_mesin": "PN-17",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            160,
+            212
+        ]
+    },
+    {
+        "legacy_id": 108,
+        "nama_mesin": "PN-15",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            189,
+            213,
+            214,
+            215,
+            218,
+            220,
+            221,
+            222
+        ]
+    },
+    {
+        "legacy_id": 109,
+        "nama_mesin": "PN-16",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            215,
+            219,
+            222
+        ]
+    },
+    {
+        "legacy_id": 110,
+        "nama_mesin": "PN-14",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            214,
+            216,
+            217
+        ]
+    },
+    {
+        "legacy_id": 111,
+        "nama_mesin": "PN-10",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            221
+        ]
+    },
+    {
+        "legacy_id": 112,
+        "nama_mesin": "SG-10",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            221,
+            222
+        ]
+    },
+    {
+        "legacy_id": 113,
+        "nama_mesin": "PN-37",
+        "line_raw": "5",
+        "line_number": 5,
+        "item_legacy_ids": [
+            222
+        ]
+    },
+    {
+        "legacy_id": 114,
+        "nama_mesin": "PN-23",
+        "line_raw": "6",
+        "line_number": 6,
+        "item_legacy_ids": [
+            161,
+            224,
+            225,
+            226,
+            227,
+            228
+        ]
+    },
+    {
+        "legacy_id": 115,
+        "nama_mesin": "SG-18",
+        "line_raw": "6",
+        "line_number": 6,
+        "item_legacy_ids": [
+            161,
+            224,
+            225,
+            226,
+            227,
+            228
+        ]
+    },
+    {
+        "legacy_id": 116,
+        "nama_mesin": "PN-17",
+        "line_raw": "6",
+        "line_number": 6,
+        "item_legacy_ids": [
+            229,
+            230,
+            231,
+            232
+        ]
+    },
+    {
+        "legacy_id": 117,
+        "nama_mesin": "PN-39",
+        "line_raw": "9",
+        "line_number": 9,
+        "item_legacy_ids": [
+            162,
+            234
+        ]
+    },
+    {
+        "legacy_id": 118,
+        "nama_mesin": "PN-03",
+        "line_raw": "9",
+        "line_number": 9,
+        "item_legacy_ids": [
+            235,
+            236
+        ]
+    },
+    {
+        "legacy_id": 119,
+        "nama_mesin": "PN-38",
+        "line_raw": "9",
+        "line_number": 9,
+        "item_legacy_ids": [
+            237,
+            238,
+            239,
+            240
+        ]
+    },
+    {
+        "legacy_id": 120,
+        "nama_mesin": "PN-28",
+        "line_raw": "9",
+        "line_number": 9,
+        "item_legacy_ids": [
+            241,
+            242
+        ]
+    },
+    {
+        "legacy_id": 125,
+        "nama_mesin": "ROBOT STUD POST 1",
+        "line_raw": "13",
+        "line_number": 13,
+        "item_legacy_ids": [
+            264,
+            265,
+            266,
+            285,
+            286,
+            287,
+            288,
+            289,
+            293,
+            294,
+            296,
+            298,
+            303,
+            304
+        ]
+    },
+    {
+        "legacy_id": 126,
+        "nama_mesin": "ROBOT STUD POST 2",
+        "line_raw": "13",
+        "line_number": 13,
+        "item_legacy_ids": [
+            265,
+            266,
+            285,
+            286,
+            287,
+            288,
+            290,
+            292,
+            295,
+            297,
+            299,
+            301,
+            304
+        ]
+    },
+    {
+        "legacy_id": 128,
+        "nama_mesin": "ROBOT POST 1",
+        "line_raw": "14",
+        "line_number": 14,
+        "item_legacy_ids": [
+            305,
+            307,
+            309
+        ]
+    },
+    {
+        "legacy_id": 129,
+        "nama_mesin": "ROBOT POST 2",
+        "line_raw": "14",
+        "line_number": 14,
+        "item_legacy_ids": [
+            306,
+            308,
+            310
+        ]
+    },
+    {
+        "legacy_id": 130,
+        "nama_mesin": "ROBOT 2",
+        "line_raw": "10",
+        "line_number": 10,
+        "item_legacy_ids": [
+            254,
+            255
+        ]
+    },
+    {
+        "legacy_id": 131,
+        "nama_mesin": "ROBOT 3",
+        "line_raw": "10",
+        "line_number": 10,
+        "item_legacy_ids": [
+            253,
+            254,
+            256,
+            258
+        ]
+    },
+    {
+        "legacy_id": 132,
+        "nama_mesin": "ROBOT 1",
+        "line_raw": "8",
+        "line_number": 8,
+        "item_legacy_ids": [
+            279,
+            280,
+            281,
+            282,
+            283,
+            284
+        ]
+    },
+    {
+        "legacy_id": 133,
+        "nama_mesin": "ROBOT 2",
+        "line_raw": "8",
+        "line_number": 8,
+        "item_legacy_ids": [
+            279,
+            280,
+            281,
+            282,
+            283,
+            284
+        ]
+    },
+    {
+        "legacy_id": 134,
+        "nama_mesin": "SEALER",
+        "line_raw": "2",
+        "line_number": 2,
+        "item_legacy_ids": [
+            112,
+            113,
+            114,
+            115
+        ]
+    },
+    {
+        "legacy_id": 135,
+        "nama_mesin": "SG-16",
+        "line_raw": "12",
+        "line_number": 12,
+        "item_legacy_ids": [
+            172,
+            316
+        ]
+    }
+]

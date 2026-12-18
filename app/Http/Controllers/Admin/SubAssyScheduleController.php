@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\SubAssyPlan;
+use App\Models\SubAssySchedule;
+use App\Services\SubAssyAutoBalancingService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -97,6 +99,25 @@ class SubAssyScheduleController extends Controller
             ]
         );
 
+        $ganttShift = (int) $request->get('gantt_shift', 1);
+        $generatedSchedules = collect();
+        $ganttTotalItemQty = 0;
+
+        if (preg_match('/^line_(.+)$/', $activeTab, $gm)) {
+            $activeLineKey = $gm[1];
+            $generatedSchedules = SubAssySchedule::with(['item', 'operation', 'machine', 'employee'])
+                ->whereDate('tanggal', $selectedDate)
+                ->where('shift', $ganttShift)
+                ->where('line_raw', $activeLineKey)
+                ->orderBy('start_time')
+                ->get();
+
+            // Perbaikan bug lama: total kuantitas dihitung per item unik, bukan dikali jumlah mesin
+            $ganttTotalItemQty = (int) $generatedSchedules
+                ->unique('sub_assy_item_id')
+                ->sum('quantity');
+        }
+
         return view('sub_assy.schedule', compact(
             'selectedDate',
             'activeTab',
@@ -105,8 +126,38 @@ class SubAssyScheduleController extends Controller
             'totalShift2',
             'totalCombined',
             'lineCounts',
-            'items'
+            'items',
+            'ganttShift',
+            'generatedSchedules',
+            'ganttTotalItemQty'
         ));
+    }
+
+    public function generate(Request $request, SubAssyAutoBalancingService $service)
+    {
+        $validated = $request->validate([
+            'tanggal' => 'required|date',
+            'shift' => 'required|integer|in:1,2',
+            'groups' => 'required|array|min:1',
+            'groups.*' => 'in:A,B,C',
+            'line_raw' => 'nullable|string|max:50',
+        ]);
+
+        $lineRaw = !empty($validated['line_raw']) ? $validated['line_raw'] : null;
+        $result = $service->generateFromPpc(
+            $validated['tanggal'],
+            (int) $validated['shift'],
+            $validated['groups'],
+            $lineRaw
+        );
+
+        $msg = "Auto Line Balancing selesai! {$result['created']} jadwal operasi berhasil dibuat untuk Shift {$validated['shift']}.";
+        if (!empty($result['unmatched_items'])) {
+            $sample = implode(', ', array_slice($result['unmatched_items'], 0, 5));
+            $msg .= " (Catatan: " . count($result['unmatched_items']) . " item PPC belum ada di Master Item: {$sample})";
+        }
+
+        return back()->with('success', $msg);
     }
 
     public function manPower()

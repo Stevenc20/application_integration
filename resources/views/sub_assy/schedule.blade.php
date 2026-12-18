@@ -50,6 +50,43 @@
             </div>
         </div>
 
+        {{-- Auto Line Balancing Control Bar --}}
+        @if (session('success'))
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 rounded-xl text-xs font-semibold">
+                {{ session('success') }}
+            </div>
+        @endif
+        <form method="POST" action="{{ route('sub_assy.schedule.generate') }}"
+              class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            @csrf
+            <input type="hidden" name="tanggal" value="{{ $selectedDate }}">
+            @if(str_starts_with($activeTab, 'line_'))
+                <input type="hidden" name="line_raw" value="{{ str_replace('line_', '', $activeTab) }}">
+            @endif
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-extrabold uppercase text-[10px] tracking-wider">Auto Line Balancing</span>
+                <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-slate-600">Shift:</span>
+                    <select name="shift" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-700">
+                        <option value="1" {{ ($ganttShift ?? 1) === 1 ? 'selected' : '' }}>Shift 1</option>
+                        <option value="2" {{ ($ganttShift ?? 1) === 2 ? 'selected' : '' }}>Shift 2</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-slate-600">Grup MP:</span>
+                    @foreach(['A', 'B', 'C'] as $g)
+                        <label class="inline-flex items-center gap-1 cursor-pointer font-semibold text-slate-700">
+                            <input type="checkbox" name="groups[]" value="{{ $g }}" {{ $g === 'A' ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600">
+                            <span>Grup {{ $g }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-sm">
+                ⚡ Generate Schedule dari Qty PPC {{ str_starts_with($activeTab, 'line_') ? '(Line ' . str_replace('line_', '', $activeTab) . ')' : '(Semua Line)' }}
+            </button>
+        </form>
+
         {{-- Folder Tabs Bar (Attached style maintained, with card highlight on Line 1-14) --}}
         <style>
             .sa-tabs-wrap{display:flex;align-items:flex-end;gap:.5rem;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;position:relative;z-index:1;padding-bottom:2px}
@@ -126,11 +163,23 @@
                     <div class="flex items-center gap-2">
                         <span class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-[10px] font-black uppercase tracking-wider">Line {{ $activeLineNo }}</span>
                         <span class="text-xs font-extrabold text-indigo-900">Schedule Line Sub Assy</span>
+                        <div class="ml-2 inline-flex rounded-lg border border-indigo-200 bg-white p-0.5 text-[10px] font-bold">
+                            <a href="{{ route('sub_assy.schedule', ['date' => $selectedDate, 'tab' => $activeTab, 'gantt_shift' => 1]) }}"
+                               class="px-2 py-0.5 rounded-md {{ ($ganttShift ?? 1) === 1 ? 'bg-indigo-600 text-white' : 'text-indigo-700' }}">Shift 1</a>
+                            <a href="{{ route('sub_assy.schedule', ['date' => $selectedDate, 'tab' => $activeTab, 'gantt_shift' => 2]) }}"
+                               class="px-2 py-0.5 rounded-md {{ ($ganttShift ?? 1) === 2 ? 'bg-indigo-600 text-white' : 'text-indigo-700' }}">Shift 2</a>
+                        </div>
                     </div>
                     <div class="flex items-center gap-3 text-[11px] font-bold text-indigo-700">
-                        <span>Item: <strong>{{ $items->total() }}</strong></span>
-                        <span class="text-indigo-300">&bull;</span>
-                        <span>Total Plan: <strong>{{ number_format($lineCounts[$activeLineNo] ?? 0, 0, ',', '.') }} pcs</strong></span>
+                        @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty())
+                            <span>Operasi: <strong>{{ $generatedSchedules->count() }}</strong></span>
+                            <span class="text-indigo-300">&bull;</span>
+                            <span>Total Qty Unik: <strong>{{ number_format($ganttTotalItemQty ?? 0, 0, ',', '.') }} pcs</strong></span>
+                        @else
+                            <span>Item PPC: <strong>{{ $items->total() }}</strong></span>
+                            <span class="text-indigo-300">&bull;</span>
+                            <span>Total Plan: <strong>{{ number_format($lineCounts[$activeLineNo] ?? 0, 0, ',', '.') }} pcs</strong></span>
+                        @endif
                     </div>
                 </div>
                 @endif
@@ -165,6 +214,38 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
+                            @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty())
+                                @foreach($generatedSchedules as $idx => $sched)
+                                    @php
+                                        $tptMin = round(($sched->duration_seconds ?? 0) / 60, 1);
+                                        $tptHour = round(($sched->duration_seconds ?? 0) / 3600, 2);
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
+                                        <td class="px-3 py-2.5 text-xs font-bold text-slate-800 whitespace-nowrap">
+                                            {{ $sched->item->nama_item ?? '-' }}
+                                            @if($sched->source_type !== 'ppc')
+                                                <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase">{{ $sched->source_type }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($sched->quantity, 0, ',', '.') }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-indigo-700 whitespace-nowrap">{{ $sched->machine->nama_mesin ?? '-' }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->spot ?? 0 }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">0</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $sched->cycle_time }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->add_proses ?? 0 }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptMin }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptHour }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-bold text-emerald-700 whitespace-nowrap">{{ $sched->employee->nama_pegawai ?? '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->start_time ? $sched->start_time->format('H:i') : '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->end_time ? $sched->end_time->format('H:i') : '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                    </tr>
+                                @endforeach
+                            @else
                             @forelse($items as $idx => $row)
                                 <tr class="hover:bg-slate-50/70 transition-colors">
                                     <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ ($items->firstItem() ?? 1) + $idx }}</td>
@@ -195,6 +276,7 @@
                                     </td>
                                 </tr>
                             @endforelse
+                            @endif
                         </tbody>
                     </table>
                     @else
@@ -221,6 +303,38 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
+                            @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty())
+                                @foreach($generatedSchedules as $idx => $sched)
+                                    @php
+                                        $tptMin = round(($sched->duration_seconds ?? 0) / 60, 1);
+                                        $tptHour = round(($sched->duration_seconds ?? 0) / 3600, 2);
+                                    @endphp
+                                    <tr class="hover:bg-slate-50/70 transition-colors">
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
+                                        <td class="px-3 py-2.5 text-xs font-bold text-slate-800 whitespace-nowrap">
+                                            {{ $sched->item->nama_item ?? '-' }}
+                                            @if($sched->source_type !== 'ppc')
+                                                <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-extrabold uppercase">{{ $sched->source_type }}</span>
+                                            @endif
+                                        </td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($sched->quantity, 0, ',', '.') }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-indigo-700 whitespace-nowrap">{{ $sched->machine->nama_mesin ?? '-' }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->spot ?? 0 }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">0</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $sched->cycle_time }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->add_proses ?? 0 }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptMin }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptHour }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-bold text-emerald-700 whitespace-nowrap">{{ $sched->employee->nama_pegawai ?? '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->start_time ? $sched->start_time->format('H:i') : '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-mono font-bold text-indigo-700">{{ $sched->end_time ? $sched->end_time->format('H:i') : '-' }}</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                        <td class="px-2.5 py-2.5 text-center text-xs font-medium text-slate-400">-</td>
+                                    </tr>
+                                @endforeach
+                            @else
                             @forelse($items as $idx => $row)
                                 @php
                                     $qtyPpc = (int) ($row->qty_ppc ?? 0);
@@ -248,6 +362,7 @@
                                     </td>
                                 </tr>
                             @endforelse
+                            @endif
                         </tbody>
                     </table>
                     @endif

@@ -1,0 +1,282 @@
+[
+    {
+        "day_of_week": 1,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "20:00:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "11:45:00",
+        "end_time": "12:25:00",
+        "keterangan": "Istirahat Siang"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "15:15:00",
+        "end_time": "15:45:00",
+        "keterangan": "cingkorak"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "16:15:00",
+        "end_time": "16:30:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "18:00:00",
+        "end_time": "18:30:00",
+        "keterangan": "istirahat malam"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:00:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "00:00:00",
+        "end_time": "00:45:00",
+        "keterangan": "istirahat"
+    },
+    {
+        "day_of_week": 1,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "04:45:00",
+        "end_time": "05:00:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 2,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "20:00:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 2,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "11:45:00",
+        "end_time": "12:25:00",
+        "keterangan": "Istirahat Siang"
+    },
+    {
+        "day_of_week": 2,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:00:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 2,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "00:00:00",
+        "end_time": "00:45:00",
+        "keterangan": "Istirahat"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "20:00:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "12:00:00",
+        "end_time": "12:45:00",
+        "keterangan": "Istirahat Siang"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "15:15:00",
+        "end_time": "15:30:00",
+        "keterangan": "cingkorak"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "16:15:00",
+        "end_time": "16:30:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "18:00:00",
+        "end_time": "18:30:00",
+        "keterangan": "istirahat malam"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:00:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "00:00:00",
+        "end_time": "00:45:00",
+        "keterangan": "istirahat malam"
+    },
+    {
+        "day_of_week": 3,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "04:45:00",
+        "end_time": "05:00:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 4,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "20:00:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 4,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "11:45:00",
+        "end_time": "12:30:00",
+        "keterangan": "Istirahat siang"
+    },
+    {
+        "day_of_week": 4,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "15:30:00",
+        "end_time": "15:45:00",
+        "keterangan": "Ashar"
+    },
+    {
+        "day_of_week": 4,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "16:15:00",
+        "end_time": "16:30:00",
+        "keterangan": "Transisi shift"
+    },
+    {
+        "day_of_week": 4,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:00:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "19:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "11:45:00",
+        "end_time": "12:30:00",
+        "keterangan": "Istirahat"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "15:15:00",
+        "end_time": "15:30:00",
+        "keterangan": "Istirahat"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 1,
+        "setting_type": "break",
+        "start_time": "16:30:00",
+        "end_time": "16:45:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:10:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "00:00:00",
+        "end_time": "00:45:00",
+        "keterangan": "Istirahat"
+    },
+    {
+        "day_of_week": 5,
+        "shift": 2,
+        "setting_type": "break",
+        "start_time": "04:45:00",
+        "end_time": "05:00:00",
+        "keterangan": "transisi ot"
+    },
+    {
+        "day_of_week": 6,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "19:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 6,
+        "shift": 2,
+        "setting_type": "start_time",
+        "start_time": "21:00:00",
+        "end_time": "07:30:00",
+        "keterangan": "Batas Shift"
+    },
+    {
+        "day_of_week": 7,
+        "shift": 1,
+        "setting_type": "start_time",
+        "start_time": "07:40:00",
+        "end_time": "16:15:00",
+        "keterangan": "Batas Shift"
+    }
+]

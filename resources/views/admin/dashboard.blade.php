@@ -13,7 +13,7 @@
             <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-black uppercase tracking-widest">Maintenance</span>
             <h1 class="text-xl font-extrabold text-slate-800 mt-2">Dashboard Admin Dalam Maintenance</h1>
             <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
-                Halaman Dashboard Admin sedang dalam tahap pemeliharaan dan persiapan perombakan ulang. Silakan gunakan menu di sidebar untuk mengakses fitur lainnya.
+                Halaman Dashboard Admin sedang dalam tahap pemeliharaan. Silakan gunakan menu di sidebar untuk mengakses fitur lainnya.
             </p>
         </div>
     </div>
