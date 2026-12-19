@@ -37,7 +37,7 @@ class MonitoringController extends Controller
             ->select('line_name')->distinct()->pluck('line_name')->toArray();
 
         $dashService = app(\App\Services\DashboardRealtimeService::class);
-        $statuses = \App\Services\LineStatusService::getStatuses($shift);
+        $statuses = \App\Services\LineStatusService::getStatuses($shift, $date);
 
         $lineKpi = [];
         foreach ($lines as $lineName) {

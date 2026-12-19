@@ -17,6 +17,10 @@ class LineStatusService
         $timeInMin = $h * 60 + $m;
         $activeWorkDate = $date ?: (($timeInMin < 450) ? now()->subDay()->toDateString() : now()->toDateString());
         $today = now()->toDateString();
+        $targetDates = [$activeWorkDate];
+        if ($date === null && $timeInMin < 450 && $activeWorkDate !== $today) {
+            $targetDates[] = $today;
+        }
 
         $activeLines = LineMaster::where('status', 'active')
             ->select('line_name')->distinct()->pluck('line_name');
@@ -26,7 +30,7 @@ class LineStatusService
         }
 
         // 1. All running/paused jobs grouped by normalized line key
-        // Only consider jobs that belong to active plans on the current work date
+        // Only consider jobs that belong to active plans on the requested work date and shift
         $allRunningJobsRaw = JobMaster::whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(status)'), ['running', 'paused'])
             ->get();
 
@@ -37,31 +41,39 @@ class LineStatusService
                 ? ($plan->plan_date instanceof \Carbon\Carbon ? $plan->plan_date->toDateString() : substr((string) $plan->plan_date, 0, 10))
                 : null;
 
-            // 1. Terima jika tanggal plan sesuai activeWorkDate atau today
-            if ($plan && in_array($planDateStr, [$activeWorkDate, $today], true)) {
+            // Skip if plan explicitly belongs to a different shift
+            if ($plan && ! self::matchesShift($plan->shift_name, $shift)) {
+                continue;
+            }
+
+            // 1. Terima jika tanggal plan sesuai targetDates
+            if ($plan && $planDateStr !== null && in_array($planDateStr, $targetDates, true)) {
                 $validRunningJobs->push($job);
                 continue;
             }
 
-            // 2. Terima jika memiliki aktivitas DailyProduction pada activeWorkDate atau today
-            $hasActivity = \App\Models\DailyProduction::where('job_master_id', $job->id)
-                ->whereIn('work_date', [$activeWorkDate, $today])
-                ->exists();
+            // 2. Terima jika memiliki aktivitas DailyProduction pada targetDates (dan shift sesuai)
+            $dailyProductions = \App\Models\DailyProduction::where('job_master_id', $job->id)
+                ->whereIn('work_date', $targetDates)
+                ->get(['shift']);
+            $hasActivity = $dailyProductions->contains(fn ($dp) => self::matchesShift($dp->shift, $shift));
             if ($hasActivity) {
                 $validRunningJobs->push($job);
                 continue;
             }
 
-            // 3. Jika statusnya 'running' realtime di JobMaster, hanya valid jika memang dimulai/berjalan di tanggal produksi aktif
+            // 3. Jika statusnya 'running' realtime di JobMaster, hanya valid jika memang dimulai/berjalan di targetDates
             if (strtolower((string) $job->status) === 'running') {
                 $startedDate = $job->started_at
                     ? \Carbon\Carbon::parse($job->started_at)->toDateString()
                     : null;
-                $hasActiveSessionToday = ProductionSession::where('job_master_id', $job->id)
-                    ->whereIn('work_date', [$activeWorkDate, $today])
+                $hasActiveSession = ProductionSession::where('job_master_id', $job->id)
+                    ->whereIn('work_date', $targetDates)
+                    ->whereNull('finish_time')
+                    ->where('status', 'running')
                     ->exists();
 
-                if ($hasActiveSessionToday || ($startedDate !== null && in_array($startedDate, [$activeWorkDate, $today], true))) {
+                if ($hasActiveSession || ($startedDate !== null && in_array($startedDate, $targetDates, true))) {
                     $validRunningJobs->push($job);
                 }
             }
@@ -102,10 +114,11 @@ class LineStatusService
                 ->toArray();
         }
 
-        // 5. Active production sessions across all jobs
+        // 5. Active production sessions across all jobs on targetDates
         $activeSessionJobIds = [];
         if ($allJobIds->isNotEmpty()) {
             $activeSessionJobIds = ProductionSession::whereIn('job_master_id', $allJobIds)
+                ->whereIn('work_date', $targetDates)
                 ->whereNull('finish_time')
                 ->where('status', 'running')
                 ->pluck('job_master_id')
@@ -208,11 +221,9 @@ class LineStatusService
                 continue;
             }
 
-            // 6. PRODUCTION (running session, running job, atau paused job yang sudah mulai tanpa open downtime/dandori)
+            // 6. PRODUCTION (hanya jika ada active running session atau job berstatus running)
             $hasActiveProductionJob = $lineJobs->contains(function ($j) {
-                $st = strtolower((string) $j->status);
-
-                return $st === 'running' || ($st === 'paused' && $j->started_at !== null);
+                return strtolower((string) $j->status) === 'running';
             });
             if (array_intersect($lineJobIds, $activeSessionJobIds) || $hasActiveProductionJob) {
                 $statuses[$line] = ['label' => 'PRODUCTION', 'color' => 'green', 'pulse' => true];
@@ -232,6 +243,24 @@ class LineStatusService
         }
 
         return $statuses;
+    }
+
+    public static function matchesShift(?string $shiftValue, int $shift): bool
+    {
+        $val = strtolower(trim((string) $shiftValue));
+        if ($val === '') {
+            return true;
+        }
+
+        if ($shift === 1) {
+            return str_contains($val, '1') || str_contains($val, 'pagi') || str_contains($val, 'siang');
+        }
+
+        if ($shift === 2) {
+            return str_contains($val, '2') || str_contains($val, 'malam');
+        }
+
+        return true;
     }
 
     public static function normalizeLineKey(?string $value): string

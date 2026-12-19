@@ -579,7 +579,7 @@ class DashboardController extends Controller
             }
         }
 
-        $lineStatuses = LineStatusService::getStatuses($shift);
+        $lineStatuses = LineStatusService::getStatuses($shift, $dateFrom);
 
         $openAbnormality = 0;
         $activeDowntime = 0;
