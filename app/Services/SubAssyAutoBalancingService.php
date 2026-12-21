@@ -104,32 +104,7 @@ class SubAssyAutoBalancingService
             }
         }
 
-        // 3b. Pairing WIP: totalkan qty non-WIP ke item WIP dalam grup pairing_wip yang sama
-        $wipGroups = $allOps->filter(fn ($op) => !empty($op->pairing_wip) && $op->sub_assy_item_id && $op->item)
-            ->groupBy('pairing_wip');
-        foreach ($wipGroups as $ops) {
-            $nonWipTotal = 0;
-            $wipItemIds = [];
-            $seenNonWip = [];
-            foreach ($ops as $op) {
-                $item = $op->item;
-                if ($item->is_wip) {
-                    $wipItemIds[$item->id] = true;
-                } elseif (!isset($seenNonWip[$item->id])) {
-                    $seenNonWip[$item->id] = true;
-                    $nonWipTotal += $itemQtyMap[$item->id]['qty'] ?? 0;
-                }
-            }
-            if ($nonWipTotal > 0) {
-                foreach (array_keys($wipItemIds) as $wipId) {
-                    if (!isset($itemQtyMap[$wipId])) {
-                        $itemQtyMap[$wipId] = ['qty' => $nonWipTotal, 'source' => 'wip'];
-                    }
-                }
-            }
-        }
-
-        // 3c. Auto-Match WIP / item berkurung global untuk seluruh Line (1-14):
+        // 3b. Auto-Match WIP / item berkurung global untuk seluruh Line (1-14) terlebih dahulu:
         // Bangun peta Qty langsung dari SEMUA baris Excel PPC ($plans) agar tidak ada item sumber yang terlewat
         $ppcQtyByBaseName = [];
         foreach ($plans as $plan) {
@@ -150,14 +125,12 @@ class SubAssyAutoBalancingService
         }
         foreach ($allItems as $it) {
             $existingEntry = $itemQtyMap[$it->id] ?? null;
-            // Jika sudah ada Qty langsung dari PPC (bukan hasil wip), jangan ditimpa
             if ($existingEntry && $existingEntry['qty'] > 0 && ($existingEntry['source'] ?? '') === 'ppc') {
                 continue;
             }
             $currentQty = (int) ($existingEntry['qty'] ?? 0);
             $upper = strtoupper(trim($it->nama_item));
 
-            // 1. Pola "XXXX WIP" atau "WIP XXXX"
             if (str_contains($upper, 'WIP') && $currentQty <= 0) {
                 $stripped = trim(preg_replace('/\bWIP\b/', '', $upper));
                 $stripped = trim(preg_replace('/\s+/', ' ', $stripped));
@@ -167,7 +140,6 @@ class SubAssyAutoBalancingService
                 }
             }
 
-            // 2. Pola kode di dalam kurung, misal "XP-084 (AA-3332)", "AAS-055 (WIP SC-0758/9)", "RCS-013 (RC-1716/7/8)"
             if (preg_match('/\(([^)]+)\)/', $upper, $pm)) {
                 $inner = trim(preg_replace('/\bWIP\b/', '', $pm[1]));
                 $inner = trim(preg_replace('/\s+/', ' ', $inner));
@@ -175,7 +147,6 @@ class SubAssyAutoBalancingService
                     $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$inner], 'source' => 'wip'];
                     continue;
                 }
-                // Tangani pola slash seperti "SC-0758/9" -> ["SC-0758", "SC-0759"] atau "RC-1716/7/8" -> ["RC-1716", "RC-1717", "RC-1718"]
                 if (str_contains($inner, '/')) {
                     $parts = array_map('trim', explode('/', $inner));
                     $first = $parts[0] ?? '';
@@ -196,6 +167,37 @@ class SubAssyAutoBalancingService
                     if ($sumQty > $currentQty) {
                         $itemQtyMap[$it->id] = ['qty' => $sumQty, 'source' => 'wip'];
                     }
+                }
+            }
+        }
+
+        // 3c. Pairing WIP eksplisit dari Master Operasi (pairing_wip):
+        // Menjumlahkan semua item sumber dalam grup pairing_wip yang sama (termasuk sumber yang juga WIP seperti SC-0757 WIP + SC-0758 -> AAS-055)
+        $wipGroups = $allOps->filter(fn ($op) => !empty($op->pairing_wip) && $op->sub_assy_item_id && $op->item)
+            ->groupBy('pairing_wip');
+        foreach ($wipGroups as $ops) {
+            $groupItems = [];
+            foreach ($ops as $op) {
+                $groupItems[$op->sub_assy_item_id] = $op->item;
+            }
+            if (count($groupItems) < 2) {
+                continue;
+            }
+            // Hitung total dari semua item sumber (yang bukan penerima terakhir / yang sudah punya qty dari PPC atau single-item WIP)
+            foreach ($groupItems as $targetId => $targetItem) {
+                if (!$targetItem->is_wip) {
+                    continue;
+                }
+                $sumOthers = 0;
+                foreach ($groupItems as $otherId => $otherItem) {
+                    if ($otherId === $targetId) {
+                        continue;
+                    }
+                    $sumOthers += (int) ($itemQtyMap[$otherId]['qty'] ?? 0);
+                }
+                $currentTargetQty = (int) ($itemQtyMap[$targetId]['qty'] ?? 0);
+                if ($sumOthers > $currentTargetQty) {
+                    $itemQtyMap[$targetId] = ['qty' => $sumOthers, 'source' => 'wip'];
                 }
             }
         }
