@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 class SubAssyMachineController extends Controller
 {
-    public const LINE_OPTIONS = ['1', '1-CO', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+    public const LINE_OPTIONS = ['1-CO', '12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '13', '14'];
 
     public function index(Request $request)
     {

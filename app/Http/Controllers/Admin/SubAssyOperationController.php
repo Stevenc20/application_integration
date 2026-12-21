@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 
 class SubAssyOperationController extends Controller
 {
-    public const LINE_OPTIONS = ['1', '1-CO', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+    public const LINE_OPTIONS = ['1-CO', '12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '13', '14'];
     public const TIPE_OPERASI_OPTIONS = ['manual', 'robot_stud', 'robot_spot', 'robot_co', 'robot_line_10'];
     public const PAIRING_TYPE_OPTIONS = ['standard', 'sync', 'wip', 'continuous', 'match'];
 

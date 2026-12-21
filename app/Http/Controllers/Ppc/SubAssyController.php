@@ -28,7 +28,7 @@ class SubAssyController extends Controller
         $totalShift2 = (int) $allRows->sum('shift_2_qty');
         $totalCombined = $totalShift1 + $totalShift2;
 
-        $lineKeys = ['1', '1-CO', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+        $lineKeys = ['1-CO', '12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '13', '14'];
         $resolveLineKey = function ($r): string {
             $raw = strtoupper(trim((string) ($r->line_raw ?? '')));
             if (preg_match('/1\s*-?\s*CO/', $raw)) {
