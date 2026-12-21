@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\SubAssyItem;
 use App\Models\SubAssyPlan;
 use App\Models\SubAssySchedule;
 use App\Models\SubAssyShiftSetting;
@@ -70,7 +71,17 @@ class SubAssyScheduleController extends Controller
                 ->values();
         } elseif (preg_match('/^line_(.+)$/', $activeTab, $m)) {
             $lineKey = $m[1];
-            $filtered = $allRows->filter(fn ($r) => $resolveLineKey($r) === $lineKey)->values();
+            $itemOrderMap = SubAssyItem::where('line_raw', $lineKey)
+                ->get(['nama_item', 'production_order'])
+                ->mapWithKeys(fn ($it) => [strtoupper(trim($it->nama_item)) => (int) ($it->production_order ?? 9999)])
+                ->toArray();
+
+            $filtered = $allRows->filter(fn ($r) => $resolveLineKey($r) === $lineKey)
+                ->sortBy(function ($r) use ($itemOrderMap) {
+                    $key = strtoupper(trim((string) ($r->job_no_delivery ?? '')));
+                    return [$itemOrderMap[$key] ?? 9999, (int) ($r->row_no ?? 999999), (int) $r->id];
+                })
+                ->values();
         } else {
             $filtered = $allRows->values();
         }
@@ -111,7 +122,7 @@ class SubAssyScheduleController extends Controller
                 ->whereDate('tanggal', $selectedDate)
                 ->where('shift', $ganttShift)
                 ->where('line_raw', $activeLineKey)
-                ->orderBy('start_time')
+                ->orderBy('id')
                 ->get();
 
             // Perbaikan bug lama: total kuantitas dihitung per item unik, bukan dikali jumlah mesin
