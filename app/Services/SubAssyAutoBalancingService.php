@@ -129,33 +129,60 @@ class SubAssyAutoBalancingService
             }
         }
 
-        // 3c. Auto-Match WIP global untuk seluruh Line (1-14) berdasarkan nama item jika belum punya kode pairing_wip:
-        // Contoh: "NA-048 WIP" -> cari "NA-048", "BX-0027 WIP" -> cari "BX-0027", "XP-084 (AA-3332)" -> cari "AA-3332"
+        // 3c. Auto-Match WIP / item berkurung global untuk seluruh Line (1-14):
+        // Contoh: "NA-048 WIP" -> "NA-048", "XP-084 (AA-3332)" -> "AA-3332", "AAS-055 (WIP SC-0758/9)" -> "SC-0758" + "SC-0759"
         $ppcQtyByBaseName = [];
         foreach ($allItems as $it) {
-            if (!$it->is_wip && isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
+            if (isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
                 $base = strtoupper(trim($it->nama_item));
                 $ppcQtyByBaseName[$base] = max($ppcQtyByBaseName[$base] ?? 0, $itemQtyMap[$it->id]['qty']);
             }
         }
         foreach ($allItems as $it) {
-            if (!$it->is_wip || isset($itemQtyMap[$it->id])) {
+            if (isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
                 continue;
             }
             $upper = strtoupper(trim($it->nama_item));
-            // 1. Cek pola "XXXX WIP" atau "WIP XXXX"
-            $stripped = trim(preg_replace('/\bWIP\b/', '', $upper));
-            $stripped = trim(preg_replace('/\s+/', ' ', $stripped));
-            if (isset($ppcQtyByBaseName[$stripped]) && $ppcQtyByBaseName[$stripped] > 0) {
-                $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$stripped], 'source' => 'wip'];
-                continue;
+
+            // 1. Pola "XXXX WIP" atau "WIP XXXX"
+            if (str_contains($upper, 'WIP')) {
+                $stripped = trim(preg_replace('/\bWIP\b/', '', $upper));
+                $stripped = trim(preg_replace('/\s+/', ' ', $stripped));
+                if (isset($ppcQtyByBaseName[$stripped]) && $ppcQtyByBaseName[$stripped] > 0) {
+                    $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$stripped], 'source' => 'wip'];
+                    continue;
+                }
             }
-            // 2. Cek kode di dalam kurung, misal "XP-084 (AA-3332)" atau "AES-028 (BX-0022 WIP)"
+
+            // 2. Pola kode di dalam kurung, misal "XP-084 (AA-3332)", "AAS-055 (WIP SC-0758/9)", "RCS-013 (RC-1716/7/8)"
             if (preg_match('/\(([^)]+)\)/', $upper, $pm)) {
                 $inner = trim(preg_replace('/\bWIP\b/', '', $pm[1]));
                 $inner = trim(preg_replace('/\s+/', ' ', $inner));
                 if (isset($ppcQtyByBaseName[$inner]) && $ppcQtyByBaseName[$inner] > 0) {
                     $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$inner], 'source' => 'wip'];
+                    continue;
+                }
+                // Tangani pola slash seperti "SC-0758/9" -> ["SC-0758", "SC-0759"] atau "RC-1716/7/8" -> ["RC-1716", "RC-1717", "RC-1718"]
+                if (str_contains($inner, '/')) {
+                    $parts = array_map('trim', explode('/', $inner));
+                    $first = $parts[0] ?? '';
+                    $sumQty = 0;
+                    if ($first !== '' && isset($ppcQtyByBaseName[$first])) {
+                        $sumQty += $ppcQtyByBaseName[$first];
+                    }
+                    for ($p = 1; $p < count($parts); $p++) {
+                        $suffix = $parts[$p];
+                        if ($suffix === '') continue;
+                        $candidate = strlen($suffix) < strlen($first)
+                            ? substr($first, 0, strlen($first) - strlen($suffix)) . $suffix
+                            : $suffix;
+                        if (isset($ppcQtyByBaseName[$candidate])) {
+                            $sumQty += $ppcQtyByBaseName[$candidate];
+                        }
+                    }
+                    if ($sumQty > 0) {
+                        $itemQtyMap[$it->id] = ['qty' => $sumQty, 'source' => 'wip'];
+                    }
                 }
             }
         }

@@ -54,21 +54,21 @@ class SubAssyScheduleController extends Controller
         }
 
         if ($activeTab === 'shift_1') {
-            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_1_qty > 0 || (int) ($r->shift_1_qty_prod ?? 0) > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
                     $clone->qty_ppc = (int) $r->shift_1_qty;
-                    $clone->qty_prod = (int) ($r->qty_prod ?? 0);
+                    $clone->qty_prod = (int) ($r->shift_1_qty_prod ?? 0);
                     $clone->diff = $clone->qty_prod - $clone->qty_ppc;
                     return $clone;
                 })
                 ->values();
         } elseif ($activeTab === 'shift_2') {
-            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0)
+            $filtered = $allRows->filter(fn ($r) => (int) $r->shift_2_qty > 0 || (int) ($r->shift_2_qty_prod ?? 0) > 0)
                 ->map(function ($r) {
                     $clone = clone $r;
                     $clone->qty_ppc = (int) $r->shift_2_qty;
-                    $clone->qty_prod = (int) ($r->qty_prod ?? 0);
+                    $clone->qty_prod = (int) ($r->shift_2_qty_prod ?? 0);
                     $clone->diff = $clone->qty_prod - $clone->qty_ppc;
                     return $clone;
                 })
