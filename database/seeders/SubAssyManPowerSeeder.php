@@ -18,9 +18,13 @@ class SubAssyManPowerSeeder extends Seeder
 
         $empCount = 0;
         $skillCount = 0;
+        $seededLegacyIds = [];
         if (file_exists($empPath)) {
             $rows = json_decode(file_get_contents($empPath), true) ?? [];
             foreach ($rows as $row) {
+                if (isset($row['legacy_id']) && $row['legacy_id'] !== null) {
+                    $seededLegacyIds[] = (int) $row['legacy_id'];
+                }
                 $emp = SubAssyEmployee::updateOrCreate(
                     ['legacy_id' => $row['legacy_id']],
                     [
@@ -41,6 +45,12 @@ class SubAssyManPowerSeeder extends Seeder
                     $emp->skills()->syncWithoutDetaching($itemIds);
                     $skillCount += count($itemIds);
                 }
+            }
+
+            if (!empty($seededLegacyIds)) {
+                SubAssyEmployee::whereNotNull('legacy_id')
+                    ->whereNotIn('legacy_id', $seededLegacyIds)
+                    ->delete();
             }
         }
 

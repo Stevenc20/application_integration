@@ -1,79 +1,24 @@
 [
     {
-        "legacy_id": 110,
-        "nrp": "3754",
-        "nama_pegawai": "ANTONI",
+        "legacy_id": 133,
+        "nrp": null,
+        "nama_pegawai": "PANCA",
         "grup": "A",
-        "item_legacy_ids": [
-            78,
-            79,
-            80,
-            81,
-            105,
-            109,
-            110,
-            259,
-            260
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 111,
-        "nrp": "5189",
-        "nama_pegawai": "RIZKI F",
+        "legacy_id": 134,
+        "nrp": null,
+        "nama_pegawai": "FAISAL",
         "grup": "A",
-        "item_legacy_ids": [
-            66,
-            68,
-            69,
-            70,
-            72,
-            73,
-            74,
-            75,
-            151,
-            172,
-            311,
-            316
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 112,
-        "nrp": "5026",
-        "nama_pegawai": "GUNAWAN",
+        "legacy_id": 135,
+        "nrp": null,
+        "nama_pegawai": "EFENDI",
         "grup": "A",
-        "item_legacy_ids": [
-            84,
-            85,
-            86,
-            87,
-            88,
-            89,
-            90,
-            91,
-            92,
-            93,
-            94,
-            95,
-            98
-        ]
-    },
-    {
-        "legacy_id": 113,
-        "nrp": "3572",
-        "nama_pegawai": "JAYA",
-        "grup": "A",
-        "item_legacy_ids": [
-            82,
-            83,
-            96,
-            97,
-            99,
-            100,
-            101,
-            102,
-            103,
-            104
-        ]
+        "item_legacy_ids": []
     },
     {
         "legacy_id": 114,
@@ -96,252 +41,83 @@
         ]
     },
     {
-        "legacy_id": 115,
-        "nrp": "3865",
-        "nama_pegawai": "ANDAYA",
+        "legacy_id": 136,
+        "nrp": null,
+        "nama_pegawai": "DWINATA",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 137,
+        "nrp": null,
+        "nama_pegawai": "AMBAR",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 138,
+        "nrp": null,
+        "nama_pegawai": "ALDI S",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 113,
+        "nrp": "3572",
+        "nama_pegawai": "JAYA",
         "grup": "A",
         "item_legacy_ids": [
             82,
             83,
-            116,
-            118,
-            119,
-            120,
-            121,
-            122,
-            123,
-            124,
-            125,
-            126,
-            127,
-            128,
-            129,
-            130
+            96,
+            97,
+            99,
+            100,
+            101,
+            102,
+            103,
+            104
         ]
     },
     {
-        "legacy_id": 116,
-        "nrp": "3860",
-        "nama_pegawai": "DENI",
+        "legacy_id": 139,
+        "nrp": null,
+        "nama_pegawai": "NANDA",
         "grup": "A",
-        "item_legacy_ids": [
-            111,
-            112,
-            113,
-            114,
-            115,
-            116,
-            117,
-            118,
-            119,
-            120,
-            121
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 117,
-        "nrp": "5199",
-        "nama_pegawai": "A. RIFAI",
+        "legacy_id": 140,
+        "nrp": null,
+        "nama_pegawai": "AFFIFAN",
         "grup": "A",
-        "item_legacy_ids": [
-            152,
-            153,
-            154,
-            155,
-            156,
-            157,
-            158,
-            168,
-            169,
-            170,
-            171,
-            174,
-            175,
-            176
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 118,
-        "nrp": "3858",
-        "nama_pegawai": "RIDI",
+        "legacy_id": 141,
+        "nrp": null,
+        "nama_pegawai": "RENAL",
         "grup": "A",
-        "item_legacy_ids": [
-            177,
-            178,
-            179,
-            181,
-            182,
-            183,
-            184,
-            185,
-            186
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 119,
-        "nrp": "5062",
-        "nama_pegawai": "SUYUDI",
+        "legacy_id": 142,
+        "nrp": null,
+        "nama_pegawai": "FAUZAN",
         "grup": "A",
-        "item_legacy_ids": [
-            159,
-            187,
-            188,
-            190,
-            191,
-            192,
-            193,
-            194,
-            195,
-            196,
-            198,
-            317,
-            318
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 120,
-        "nrp": "3875",
-        "nama_pegawai": "EGA",
+        "legacy_id": 143,
+        "nrp": null,
+        "nama_pegawai": "RAHMAT",
         "grup": "A",
-        "item_legacy_ids": [
-            199,
-            200,
-            201,
-            203,
-            204,
-            205,
-            206,
-            207,
-            208,
-            209,
-            210,
-            211
-        ]
-    },
-    {
-        "legacy_id": 121,
-        "nrp": "5020",
-        "nama_pegawai": "FAUZI A",
-        "grup": "A",
-        "item_legacy_ids": [
-            161,
-            215,
-            224,
-            225,
-            226,
-            227,
-            228
-        ]
-    },
-    {
-        "legacy_id": 122,
-        "nrp": "3790",
-        "nama_pegawai": "ABDUL",
-        "grup": "A",
-        "item_legacy_ids": [
-            247,
-            248,
-            249,
-            250,
-            251,
-            252
-        ]
-    },
-    {
-        "legacy_id": 123,
-        "nrp": "3759",
-        "nama_pegawai": "IMBRON",
-        "grup": "A",
-        "item_legacy_ids": [
-            253,
-            254,
-            255,
-            256,
-            257,
-            258
-        ]
-    },
-    {
-        "legacy_id": 124,
-        "nrp": "4950",
-        "nama_pegawai": "TRI S",
-        "grup": "A",
-        "item_legacy_ids": [
-            193,
-            235,
-            236,
-            243,
-            244,
-            245,
-            246
-        ]
-    },
-    {
-        "legacy_id": 125,
-        "nrp": "5164",
-        "nama_pegawai": "WISNU S",
-        "grup": "A",
-        "item_legacy_ids": [
-            180,
-            202,
-            281,
-            283,
-            284
-        ]
-    },
-    {
-        "legacy_id": 126,
-        "nrp": "5077",
-        "nama_pegawai": "M. DEDI",
-        "grup": "A",
-        "item_legacy_ids": [
-            160,
-            189,
-            212,
-            213,
-            214,
-            221,
-            222,
-            229,
-            230,
-            232
-        ]
-    },
-    {
-        "legacy_id": 127,
-        "nrp": "3756",
-        "nama_pegawai": "SLAMET",
-        "grup": "A",
-        "item_legacy_ids": [
-            131,
-            132,
-            133,
-            134,
-            135,
-            136,
-            231,
-            271,
-            272
-        ]
-    },
-    {
-        "legacy_id": 128,
-        "nrp": "4912",
-        "nama_pegawai": "CARSONO",
-        "grup": "A",
-        "item_legacy_ids": [
-            273,
-            274,
-            275,
-            276,
-            277,
-            278
-        ]
+        "item_legacy_ids": []
     },
     {
         "legacy_id": 129,
         "nrp": "5023",
-        "nama_pegawai": "SYARIF D",
+        "nama_pegawai": "SYARIF",
         "grup": "A",
         "item_legacy_ids": [
             279,
@@ -349,62 +125,66 @@
         ]
     },
     {
-        "legacy_id": 130,
-        "nrp": "5045",
-        "nama_pegawai": "MARTIAS",
+        "legacy_id": 144,
+        "nrp": null,
+        "nama_pegawai": "ARIFIN",
         "grup": "A",
-        "item_legacy_ids": [
-            162,
-            234,
-            265,
-            285,
-            286,
-            287,
-            288,
-            290,
-            292,
-            295,
-            297,
-            299,
-            301,
-            304
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 131,
-        "nrp": "5078",
-        "nama_pegawai": "USMAN",
+        "legacy_id": 145,
+        "nrp": null,
+        "nama_pegawai": "RAFLI",
         "grup": "A",
-        "item_legacy_ids": [
-            237,
-            238,
-            239,
-            240,
-            305,
-            306,
-            307,
-            308,
-            309,
-            310
-        ]
+        "item_legacy_ids": []
     },
     {
-        "legacy_id": 132,
-        "nrp": "3743",
-        "nama_pegawai": "DIKO",
+        "legacy_id": 146,
+        "nrp": null,
+        "nama_pegawai": "SUSANTO",
         "grup": "A",
-        "item_legacy_ids": [
-            264,
-            285,
-            286,
-            287,
-            288,
-            289,
-            293,
-            294,
-            296,
-            303,
-            304
-        ]
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 147,
+        "nrp": null,
+        "nama_pegawai": "ADNAN",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 148,
+        "nrp": null,
+        "nama_pegawai": "MIZKA",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 149,
+        "nrp": null,
+        "nama_pegawai": "NARIAMAN",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 150,
+        "nrp": null,
+        "nama_pegawai": "RAFI A",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 151,
+        "nrp": null,
+        "nama_pegawai": "RAMDANI",
+        "grup": "A",
+        "item_legacy_ids": []
+    },
+    {
+        "legacy_id": 152,
+        "nrp": null,
+        "nama_pegawai": "ROSUL",
+        "grup": "A",
+        "item_legacy_ids": []
     }
 ]
