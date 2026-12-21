@@ -851,13 +851,13 @@
     },
     {
         "legacy_id": 161,
-        "nama_item": "AES-028 (BX-0022 WIP)",
+        "nama_item": "AES-028 (BX-022)",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 1,
         "tipe_urutan": "sequential",
         "palette": 30,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 162,
@@ -1421,50 +1421,50 @@
     },
     {
         "legacy_id": 224,
-        "nama_item": "AES-029 (BX-0023 WIP)",
+        "nama_item": "AES-029 (BX-023)",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 3,
         "tipe_urutan": "sequential",
         "palette": 30,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 225,
         "nama_item": "T372 WIP",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 5,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
     },
     {
         "legacy_id": 226,
-        "nama_item": "AES-033 (BX-0020 WIP)",
+        "nama_item": "AES-033 (BX-020)",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 6,
         "tipe_urutan": "sequential",
         "palette": 30,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 227,
-        "nama_item": "AES-034 (BX-0021 WIP)",
+        "nama_item": "AES-034 (BX-021)",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 8,
         "tipe_urutan": "sequential",
         "palette": 30,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 228,
         "nama_item": "T373 WIP",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 10,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -1474,7 +1474,7 @@
         "nama_item": "WIP R-092",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 11,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -1484,7 +1484,7 @@
         "nama_item": "WIP R-093",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 12,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -1494,7 +1494,7 @@
         "nama_item": "NA-051",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 13,
         "tipe_urutan": "sequential",
         "palette": 100,
         "is_wip": false
@@ -1504,7 +1504,7 @@
         "nama_item": "NA-052",
         "line_number": 6,
         "line_raw": "6",
-        "production_order": 999,
+        "production_order": 14,
         "tipe_urutan": "sequential",
         "palette": 100,
         "is_wip": false
@@ -2248,5 +2248,45 @@
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": false
+    },
+    {
+        "legacy_id": 322,
+        "nama_item": "BX-0022 WIP",
+        "line_number": 6,
+        "line_raw": "6",
+        "production_order": 2,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": true
+    },
+    {
+        "legacy_id": 323,
+        "nama_item": "BX-0023 WIP",
+        "line_number": 6,
+        "line_raw": "6",
+        "production_order": 4,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": true
+    },
+    {
+        "legacy_id": 324,
+        "nama_item": "BX-0020 WIP",
+        "line_number": 6,
+        "line_raw": "6",
+        "production_order": 7,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": true
+    },
+    {
+        "legacy_id": 325,
+        "nama_item": "BX-0021 WIP",
+        "line_number": 6,
+        "line_raw": "6",
+        "production_order": 9,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": true
     }
 ]
