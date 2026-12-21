@@ -1,70 +1,30 @@
 [
     {
-        "legacy_id": 62,
-        "nama_item": "NT-0306 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 15,
-        "is_wip": true
-    },
-    {
-        "legacy_id": 63,
-        "nama_item": "NT-0307 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 15,
-        "is_wip": true
-    },
-    {
-        "legacy_id": 64,
-        "nama_item": "NT-0308 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 15,
-        "is_wip": true
-    },
-    {
-        "legacy_id": 65,
-        "nama_item": "NT-0309 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 15,
-        "is_wip": true
-    },
-    {
         "legacy_id": 66,
         "nama_item": "NA-106 WIP",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 5,
+        "production_order": 3,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": true
     },
     {
         "legacy_id": 67,
-        "nama_item": "AA-3332 WIP",
+        "nama_item": "XP-084 (AA-3332)",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
+        "production_order": 2,
+        "tipe_urutan": "sequential",
         "palette": 0,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 68,
         "nama_item": "NA-048 WIP",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 3,
+        "production_order": 1,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": true
@@ -90,21 +50,11 @@
         "is_wip": false
     },
     {
-        "legacy_id": 71,
-        "nama_item": "PB-067FA",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 36,
-        "is_wip": false
-    },
-    {
         "legacy_id": 72,
         "nama_item": "R092",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 12,
+        "production_order": 5,
         "tipe_urutan": "sequential",
         "palette": 120,
         "is_wip": false
@@ -114,19 +64,9 @@
         "nama_item": "R093",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 14,
+        "production_order": 6,
         "tipe_urutan": "sequential",
         "palette": 120,
-        "is_wip": false
-    },
-    {
-        "legacy_id": 74,
-        "nama_item": "PVA-006F",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 15,
-        "tipe_urutan": "sequential",
-        "palette": 12,
         "is_wip": false
     },
     {
@@ -134,30 +74,10 @@
         "nama_item": "SC-0753",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 16,
+        "production_order": 7,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": false
-    },
-    {
-        "legacy_id": 76,
-        "nama_item": "SC-0744 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 0,
-        "is_wip": true
-    },
-    {
-        "legacy_id": 77,
-        "nama_item": "SC-0743 WIP",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 999,
-        "tipe_urutan": "independent",
-        "palette": 60,
-        "is_wip": true
     },
     {
         "legacy_id": 78,
@@ -200,31 +120,11 @@
         "is_wip": false
     },
     {
-        "legacy_id": 82,
-        "nama_item": "CF-02",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 1,
-        "tipe_urutan": "sequential",
-        "palette": 60,
-        "is_wip": false
-    },
-    {
-        "legacy_id": 83,
-        "nama_item": "CF-01",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 2,
-        "tipe_urutan": "sequential",
-        "palette": 60,
-        "is_wip": false
-    },
-    {
         "legacy_id": 84,
         "nama_item": "GT-4872",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 19,
+        "production_order": 10,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -234,7 +134,7 @@
         "nama_item": "GT-4875",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 20,
+        "production_order": 11,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -244,7 +144,7 @@
         "nama_item": "GT-4876",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 21,
+        "production_order": 12,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -254,7 +154,7 @@
         "nama_item": "GT-4873",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 22,
+        "production_order": 13,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -264,7 +164,7 @@
         "nama_item": "GT-4874",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 23,
+        "production_order": 14,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -274,7 +174,7 @@
         "nama_item": "GT-4877",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 24,
+        "production_order": 15,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -284,7 +184,7 @@
         "nama_item": "GT-4852",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 25,
+        "production_order": 16,
         "tipe_urutan": "sequential",
         "palette": 15,
         "is_wip": false
@@ -294,7 +194,7 @@
         "nama_item": "GT-4853",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 26,
+        "production_order": 17,
         "tipe_urutan": "sequential",
         "palette": 15,
         "is_wip": false
@@ -304,7 +204,7 @@
         "nama_item": "PVA-005B",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 27,
+        "production_order": 18,
         "tipe_urutan": "sequential",
         "palette": 12,
         "is_wip": false
@@ -314,7 +214,7 @@
         "nama_item": "GT-2420",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 28,
+        "production_order": 19,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -324,7 +224,7 @@
         "nama_item": "GT-2415",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 29,
+        "production_order": 20,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -334,7 +234,7 @@
         "nama_item": "GT-2417",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 30,
+        "production_order": 21,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -344,7 +244,7 @@
         "nama_item": "GT-2418",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 31,
+        "production_order": 22,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -354,7 +254,7 @@
         "nama_item": "GT-2412",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 32,
+        "production_order": 23,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -364,7 +264,7 @@
         "nama_item": "GT-2413",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 33,
+        "production_order": 24,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -374,7 +274,7 @@
         "nama_item": "GT-1487",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 34,
+        "production_order": 25,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -384,7 +284,7 @@
         "nama_item": "GT-1485",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 35,
+        "production_order": 26,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -394,7 +294,7 @@
         "nama_item": "GT-1486",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 36,
+        "production_order": 27,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -404,7 +304,7 @@
         "nama_item": "GT-1488",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 37,
+        "production_order": 28,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -414,7 +314,7 @@
         "nama_item": "GT-5992",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 38,
+        "production_order": 29,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -424,7 +324,7 @@
         "nama_item": "GT-5991",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 39,
+        "production_order": 30,
         "tipe_urutan": "sequential",
         "palette": 60,
         "is_wip": false
@@ -754,7 +654,7 @@
         "nama_item": "AAS-055 (WIP SC-0758\/9)",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 7,
+        "production_order": 4,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -914,7 +814,7 @@
         "nama_item": "NT-0392",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 41,
+        "production_order": 8,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -2070,21 +1970,11 @@
         "is_wip": false
     },
     {
-        "legacy_id": 311,
-        "nama_item": "XP-084 (AA-3332 WIP)",
-        "line_number": 12,
-        "line_raw": "12",
-        "production_order": 4,
-        "tipe_urutan": "sequential",
-        "palette": 0,
-        "is_wip": true
-    },
-    {
         "legacy_id": 316,
         "nama_item": "NT-0393",
         "line_number": 12,
         "line_raw": "12",
-        "production_order": 43,
+        "production_order": 9,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
