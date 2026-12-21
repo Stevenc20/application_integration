@@ -149,13 +149,16 @@ class SubAssyAutoBalancingService
             }
         }
         foreach ($allItems as $it) {
-            if (isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
+            $existingEntry = $itemQtyMap[$it->id] ?? null;
+            // Jika sudah ada Qty langsung dari PPC (bukan hasil wip), jangan ditimpa
+            if ($existingEntry && $existingEntry['qty'] > 0 && ($existingEntry['source'] ?? '') === 'ppc') {
                 continue;
             }
+            $currentQty = (int) ($existingEntry['qty'] ?? 0);
             $upper = strtoupper(trim($it->nama_item));
 
             // 1. Pola "XXXX WIP" atau "WIP XXXX"
-            if (str_contains($upper, 'WIP')) {
+            if (str_contains($upper, 'WIP') && $currentQty <= 0) {
                 $stripped = trim(preg_replace('/\bWIP\b/', '', $upper));
                 $stripped = trim(preg_replace('/\s+/', ' ', $stripped));
                 if (isset($ppcQtyByBaseName[$stripped]) && $ppcQtyByBaseName[$stripped] > 0) {
@@ -168,7 +171,7 @@ class SubAssyAutoBalancingService
             if (preg_match('/\(([^)]+)\)/', $upper, $pm)) {
                 $inner = trim(preg_replace('/\bWIP\b/', '', $pm[1]));
                 $inner = trim(preg_replace('/\s+/', ' ', $inner));
-                if (isset($ppcQtyByBaseName[$inner]) && $ppcQtyByBaseName[$inner] > 0) {
+                if (isset($ppcQtyByBaseName[$inner]) && $ppcQtyByBaseName[$inner] > $currentQty) {
                     $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$inner], 'source' => 'wip'];
                     continue;
                 }
@@ -190,7 +193,7 @@ class SubAssyAutoBalancingService
                             $sumQty += $ppcQtyByBaseName[$candidate];
                         }
                     }
-                    if ($sumQty > 0) {
+                    if ($sumQty > $currentQty) {
                         $itemQtyMap[$it->id] = ['qty' => $sumQty, 'source' => 'wip'];
                     }
                 }
