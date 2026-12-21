@@ -57,26 +57,21 @@ class SubAssyAutoBalancingService
             $planName = strtoupper(trim((string) $plan->job_no_delivery));
             $planLine = $this->normalizeLineKey($plan->line_raw, $plan->line_number);
 
-            if ($lineRaw !== null && $planLine !== '' && $planLine !== $lineRaw) {
-                continue;
-            }
-
             $matchedItem = $itemByLineName[$planLine . '|' . $planName] ?? null;
             if (!$matchedItem && isset($itemByName[$planName])) {
                 $matchedItem = $itemByName[$planName][0];
             }
 
             if ($matchedItem) {
-                if ($lineRaw !== null && $this->normalizeLineKey($matchedItem->line_raw, $matchedItem->line_number) !== $lineRaw) {
-                    continue;
-                }
                 $id = $matchedItem->id;
                 $itemQtyMap[$id] = [
                     'qty' => ($itemQtyMap[$id]['qty'] ?? 0) + $planQty,
                     'source' => 'ppc',
                 ];
             } else {
-                $unmatched[] = $plan->job_no_delivery . ($planLine ? " (L{$planLine})" : '');
+                if ($lineRaw === null || $planLine === '' || $planLine === $lineRaw) {
+                    $unmatched[] = $plan->job_no_delivery . ($planLine ? " (L{$planLine})" : '');
+                }
             }
         }
 
@@ -126,6 +121,37 @@ class SubAssyAutoBalancingService
                     if (!isset($itemQtyMap[$wipId])) {
                         $itemQtyMap[$wipId] = ['qty' => $nonWipTotal, 'source' => 'wip'];
                     }
+                }
+            }
+        }
+
+        // 3c. Auto-Match WIP global untuk seluruh Line (1-14) berdasarkan nama item jika belum punya kode pairing_wip:
+        // Contoh: "NA-048 WIP" -> cari "NA-048", "BX-0027 WIP" -> cari "BX-0027", "XP-084 (AA-3332)" -> cari "AA-3332"
+        $ppcQtyByBaseName = [];
+        foreach ($allItems as $it) {
+            if (!$it->is_wip && isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
+                $base = strtoupper(trim($it->nama_item));
+                $ppcQtyByBaseName[$base] = max($ppcQtyByBaseName[$base] ?? 0, $itemQtyMap[$it->id]['qty']);
+            }
+        }
+        foreach ($allItems as $it) {
+            if (!$it->is_wip || isset($itemQtyMap[$it->id])) {
+                continue;
+            }
+            $upper = strtoupper(trim($it->nama_item));
+            // 1. Cek pola "XXXX WIP" atau "WIP XXXX"
+            $stripped = trim(preg_replace('/\bWIP\b/', '', $upper));
+            $stripped = trim(preg_replace('/\s+/', ' ', $stripped));
+            if (isset($ppcQtyByBaseName[$stripped]) && $ppcQtyByBaseName[$stripped] > 0) {
+                $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$stripped], 'source' => 'wip'];
+                continue;
+            }
+            // 2. Cek kode di dalam kurung, misal "XP-084 (AA-3332)" atau "AES-028 (BX-0022 WIP)"
+            if (preg_match('/\(([^)]+)\)/', $upper, $pm)) {
+                $inner = trim(preg_replace('/\bWIP\b/', '', $pm[1]));
+                $inner = trim(preg_replace('/\s+/', ' ', $inner));
+                if (isset($ppcQtyByBaseName[$inner]) && $ppcQtyByBaseName[$inner] > 0) {
+                    $itemQtyMap[$it->id] = ['qty' => $ppcQtyByBaseName[$inner], 'source' => 'wip'];
                 }
             }
         }

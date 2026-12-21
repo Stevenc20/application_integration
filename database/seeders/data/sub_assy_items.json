@@ -17,7 +17,7 @@
         "production_order": 2,
         "tipe_urutan": "sequential",
         "palette": 0,
-        "is_wip": false
+        "is_wip": true
     },
     {
         "legacy_id": 68,
