@@ -46,7 +46,11 @@ class SubAssyScheduleController extends Controller
 
         $lineCounts = [];
         foreach ($lineKeys as $lk) {
-            $lineCounts[$lk] = (int) $allRows->filter(fn ($r) => $resolveLineKey($r) === $lk)->sum('total');
+            $lineCounts[$lk] = (int) $allRows->filter(fn ($r) => $resolveLineKey($r) === $lk)
+                ->sum(function ($r) {
+                    $prodTotal = (int) ($r->shift_1_qty_prod ?? 0) + (int) ($r->shift_2_qty_prod ?? 0);
+                    return $prodTotal > 0 ? $prodTotal : (int) ($r->total ?? 0);
+                });
         }
 
         if ($activeTab === 'shift_1') {
@@ -71,12 +75,24 @@ class SubAssyScheduleController extends Controller
                 ->values();
         } elseif (preg_match('/^line_(.+)$/', $activeTab, $m)) {
             $lineKey = $m[1];
+            $ganttShiftPreview = (int) $request->get('gantt_shift', 1);
             $itemOrderMap = SubAssyItem::where('line_raw', $lineKey)
                 ->get(['nama_item', 'production_order'])
                 ->mapWithKeys(fn ($it) => [strtoupper(trim($it->nama_item)) => (int) ($it->production_order ?? 9999)])
                 ->toArray();
 
             $filtered = $allRows->filter(fn ($r) => $resolveLineKey($r) === $lineKey)
+                ->map(function ($r) use ($ganttShiftPreview) {
+                    $clone = clone $r;
+                    $prodQty = $ganttShiftPreview === 2
+                        ? (int) ($r->shift_2_qty_prod ?? 0)
+                        : (int) ($r->shift_1_qty_prod ?? 0);
+                    $ppcQty = $ganttShiftPreview === 2
+                        ? (int) ($r->shift_2_qty ?? 0)
+                        : (int) ($r->shift_1_qty ?? 0);
+                    $clone->total = $prodQty > 0 ? $prodQty : $ppcQty;
+                    return $clone;
+                })
                 ->sortBy(function ($r) use ($itemOrderMap) {
                     $key = strtoupper(trim((string) ($r->job_no_delivery ?? '')));
                     return [$itemOrderMap[$key] ?? 9999, (int) ($r->row_no ?? 999999), (int) $r->id];

@@ -24,11 +24,14 @@ class SubAssyAutoBalancingService
      */
     public function generateFromPpc(string $tanggal, int $shift, array $groups = ['A'], ?string $lineRaw = null): array
     {
-        $qtyCol = $shift === 2 ? 'shift_2_qty' : 'shift_1_qty';
+        $qtyProdCol = $shift === 2 ? 'shift_2_qty_prod' : 'shift_1_qty_prod';
+        $qtyPpcCol = $shift === 2 ? 'shift_2_qty' : 'shift_1_qty';
 
-        // 1. Ambil rencana Qty dari PPC
+        // 1. Ambil rencana Qty dari Excel Q (prioritaskan QTY PROD, fallback ke QTY PPC jika QTY PROD 0)
         $plans = SubAssyPlan::whereDate('plan_date', $tanggal)
-            ->where($qtyCol, '>', 0)
+            ->where(function ($q) use ($qtyProdCol, $qtyPpcCol) {
+                $q->where($qtyProdCol, '>', 0)->orWhere($qtyPpcCol, '>', 0);
+            })
             ->get();
 
         // 2. Load master items & index by normalized name + line
@@ -49,7 +52,8 @@ class SubAssyAutoBalancingService
         $unmatched = [];
 
         foreach ($plans as $plan) {
-            $planQty = (int) $plan->{$qtyCol};
+            $qtyProd = (int) ($plan->{$qtyProdCol} ?? 0);
+            $planQty = $qtyProd > 0 ? $qtyProd : (int) ($plan->{$qtyPpcCol} ?? 0);
             if ($planQty <= 0) {
                 continue;
             }
