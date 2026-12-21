@@ -130,12 +130,22 @@ class SubAssyAutoBalancingService
         }
 
         // 3c. Auto-Match WIP / item berkurung global untuk seluruh Line (1-14):
-        // Contoh: "NA-048 WIP" -> "NA-048", "XP-084 (AA-3332)" -> "AA-3332", "AAS-055 (WIP SC-0758/9)" -> "SC-0758" + "SC-0759"
+        // Bangun peta Qty langsung dari SEMUA baris Excel PPC ($plans) agar tidak ada item sumber yang terlewat
         $ppcQtyByBaseName = [];
+        foreach ($plans as $plan) {
+            $qProd = (int) ($plan->{$qtyProdCol} ?? 0);
+            $qVal = $qProd > 0 ? $qProd : (int) ($plan->{$qtyPpcCol} ?? 0);
+            if ($qVal > 0) {
+                $base = strtoupper(trim((string) $plan->job_no_delivery));
+                $ppcQtyByBaseName[$base] = ($ppcQtyByBaseName[$base] ?? 0) + $qVal;
+            }
+        }
         foreach ($allItems as $it) {
             if (isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0) {
                 $base = strtoupper(trim($it->nama_item));
-                $ppcQtyByBaseName[$base] = max($ppcQtyByBaseName[$base] ?? 0, $itemQtyMap[$it->id]['qty']);
+                if (!isset($ppcQtyByBaseName[$base])) {
+                    $ppcQtyByBaseName[$base] = $itemQtyMap[$it->id]['qty'];
+                }
             }
         }
         foreach ($allItems as $it) {
