@@ -466,6 +466,14 @@ class DashboardRealtimeService
                 $dur = $this->downtimeDurationSeconds($dt) / 60;
                 $currItemAllDtMinutes += $dur;
 
+                // Kolom CURR downtime hanya menampilkan downtime yang SEDANG AKTIF (belum finish_time).
+                // Begitu downtime dihentikan (status kembali PRODUCTION), CURR otomatis reset ke 0 m,
+                // sementara total riwayatnya tetap tercatat di kolom ACTUAL & $currItemAllDtMinutes (untuk GSPH).
+                $isActiveDowntime = empty($dt->finish_time) && ! empty($dt->start_time);
+                if (! $isActiveDowntime) {
+                    continue;
+                }
+
                 $currDtTotal += $dur;
                 if (str_contains($type, 'MACHINE') || str_contains($type, 'MACH') || str_contains($type, 'MESIN')) {
                     $currDtMach += $dur;
