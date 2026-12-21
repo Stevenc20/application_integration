@@ -23,7 +23,11 @@ class SubAssyItemSeeder extends Seeder
         }
 
         $count = 0;
+        $seededLegacyIds = [];
         foreach ($rows as $row) {
+            if (isset($row['legacy_id']) && $row['legacy_id'] !== null) {
+                $seededLegacyIds[] = (int) $row['legacy_id'];
+            }
             SubAssyItem::updateOrCreate(
                 ['legacy_id' => $row['legacy_id']],
                 [
@@ -37,6 +41,13 @@ class SubAssyItemSeeder extends Seeder
                 ]
             );
             $count++;
+        }
+
+        // Hapus item bawaan (legacy_id != null) yang sudah tidak ada di JSON, tanpa menyentuh item tambahan manual UI (legacy_id == null)
+        if (!empty($seededLegacyIds)) {
+            SubAssyItem::whereNotNull('legacy_id')
+                ->whereNotIn('legacy_id', $seededLegacyIds)
+                ->delete();
         }
 
         $this->command?->info("Berhasil seed {$count} data default SubAssyItem.");
