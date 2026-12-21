@@ -1814,7 +1814,7 @@
         "nama_item": "BX-0037",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 7,
+        "production_order": 9,
         "tipe_urutan": "sequential",
         "palette": 15,
         "is_wip": false
@@ -1824,7 +1824,7 @@
         "nama_item": "AE-1816",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 8,
+        "production_order": 10,
         "tipe_urutan": "sequential",
         "palette": 15,
         "is_wip": false
@@ -1834,7 +1834,7 @@
         "nama_item": "BX-0022",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 11,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -1844,7 +1844,7 @@
         "nama_item": "BX-0020",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 12,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -1854,7 +1854,7 @@
         "nama_item": "BX-0023",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 13,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -1864,7 +1864,7 @@
         "nama_item": "BX-0021",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 14,
         "tipe_urutan": "sequential",
         "palette": 30,
         "is_wip": false
@@ -1874,7 +1874,7 @@
         "nama_item": "T372",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 15,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": false
@@ -1884,7 +1884,7 @@
         "nama_item": "T373",
         "line_number": 7,
         "line_raw": "7",
-        "production_order": 999,
+        "production_order": 16,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": false
@@ -2288,5 +2288,25 @@
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
+    },
+    {
+        "legacy_id": 326,
+        "nama_item": "AA-3292",
+        "line_number": 7,
+        "line_raw": "7",
+        "production_order": 7,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": false
+    },
+    {
+        "legacy_id": 327,
+        "nama_item": "AA-3293",
+        "line_number": 7,
+        "line_raw": "7",
+        "production_order": 8,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": false
     }
 ]
