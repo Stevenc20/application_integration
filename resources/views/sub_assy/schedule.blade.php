@@ -222,10 +222,22 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @if(isset($generatedSchedules) && $generatedSchedules->isNotEmpty())
+                                @php
+                                    $mpPalette = ['bg-emerald-500', 'bg-orange-500', 'bg-blue-500', 'bg-purple-500', 'bg-cyan-500', 'bg-rose-500'];
+                                    $mpColorMap = [];
+                                @endphp
                                 @foreach($generatedSchedules as $idx => $sched)
                                     @php
-                                        $tptMin = round(($sched->duration_seconds ?? 0) / 60, 1);
-                                        $tptHour = round(($sched->duration_seconds ?? 0) / 3600, 2);
+                                        $tptMin = (int) round(($sched->duration_seconds ?? 0) / 60);
+                                        $tptHour = number_format(($sched->duration_seconds ?? 0) / 3600, 1, ',', '.');
+                                        $perPcsSpot = (int) (($sched->operation->spot ?? 0) + ($sched->operation->nut ?? 0) + ($sched->operation->stud ?? 0));
+                                        $totalSpot = $sched->quantity * $perPcsSpot;
+                                        $addProsesMin = round((float) ($sched->operation->add_proses ?? 0) / 60, 1);
+                                        $empKey = $sched->sub_assy_employee_id ?? 0;
+                                        if (!isset($mpColorMap[$empKey])) {
+                                            $mpColorMap[$empKey] = $mpPalette[count($mpColorMap) % count($mpPalette)];
+                                        }
+                                        $barColor = $mpColorMap[$empKey];
                                     @endphp
                                     <tr class="hover:bg-slate-50/70 transition-colors">
                                         <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-400">{{ $idx + 1 }}</td>
@@ -237,10 +249,10 @@
                                         </td>
                                         <td class="px-3 py-2.5 text-center text-xs font-extrabold text-slate-800 bg-red-50/40">{{ number_format($sched->quantity, 0, ',', '.') }}</td>
                                         <td class="px-3 py-2.5 text-center text-xs font-semibold text-indigo-700 whitespace-nowrap">{{ $sched->machine->nama_mesin ?? '-' }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->spot ?? 0 }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ number_format($totalSpot, 0, ',', '.') }}</td>
                                         <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">0</td>
                                         <td class="px-3 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $sched->cycle_time }}</td>
-                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $sched->operation->add_proses ?? 0 }}</td>
+                                        <td class="px-3 py-2.5 text-center text-xs font-medium text-slate-600">{{ $addProsesMin }}</td>
                                         <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptMin }}</td>
                                         <td class="px-2.5 py-2.5 text-center text-xs font-semibold text-slate-700">{{ $tptHour }}</td>
                                         <td class="px-3 py-2.5 text-center text-xs font-bold text-emerald-700 whitespace-nowrap">{{ $sched->employee->nama_pegawai ?? '-' }}</td>
@@ -259,8 +271,8 @@
                                                 @php
                                                     $isActiveSlot = !$slot['is_break'] && $sTs > 0 && $eTs > 0 && ($slot['start_ts'] < $eTs && $slot['end_ts'] > $sTs);
                                                 @endphp
-                                                <td class="p-0 border-l border-slate-100 {{ $slot['is_break'] ? 'bg-amber-50/70' : ($isActiveSlot ? 'bg-emerald-500' : '') }}"
-                                                    title="{{ $isActiveSlot ? ($sched->item->nama_item ?? '') . ' (' . $sched->start_time->format('H:i') . ' - ' . $sched->end_time->format('H:i') . ')' : ($slot['is_break'] ? 'Istirahat' : '') }}">
+                                                <td class="p-0 border-l border-slate-100 {{ $slot['is_break'] ? 'bg-amber-50/70' : ($isActiveSlot ? $barColor : '') }}"
+                                                    title="{{ $isActiveSlot ? ($sched->item->nama_item ?? '') . ' • ' . ($sched->employee->nama_pegawai ?? '-') . ' (' . $sched->start_time->format('H:i') . ' - ' . $sched->end_time->format('H:i') . ')' : ($slot['is_break'] ? 'Istirahat' : '') }}">
                                                 </td>
                                             @endforeach
                                         @endif

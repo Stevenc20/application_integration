@@ -141,8 +141,10 @@ class SubAssyAutoBalancingService
             ->get();
 
         $employeeFreeAt = [];
+        $employeeWorkload = [];
         foreach ($employees as $emp) {
             $employeeFreeAt[$emp->id] = $shiftStart->copy();
+            $employeeWorkload[$emp->id] = 0;
         }
 
         // 6. Kelompokkan item yang punya Qty > 0 per Line
@@ -168,6 +170,7 @@ class SubAssyAutoBalancingService
             $breaks,
             $employees,
             &$employeeFreeAt,
+            &$employeeWorkload,
             &$createdCount,
             &$linesProcessed
         ) {
@@ -206,11 +209,7 @@ class SubAssyAutoBalancingService
 
                     foreach ($itemOps as $op) {
                         $ct = (float) $op->cycle_time;
-                        $addProses = (float) ($op->add_proses ?? 0);
-                        $durationSeconds = (int) round(($qty * $ct) + $addProses);
-                        if ($durationSeconds <= 0) {
-                            $durationSeconds = max(60, (int) round($qty * 10));
-                        }
+                        $durationSeconds = $this->calculateOperationDurationSeconds($op, $qty);
 
                         // Tentukan earliest start:
                         // - Independent atau Line 8: tidak menunggu lineCursor item sebelumnya
@@ -227,8 +226,8 @@ class SubAssyAutoBalancingService
                             $earliest = $machineFreeAt[$machineId]->copy();
                         }
 
-                        // Pilih operator (MP) yang punya keahlian item ini & paling cepat tersedia
-                        $chosenEmpId = $this->pickEmployee($employees, $item->id, $employeeFreeAt, $earliest);
+                        // Pilih operator (MP) yang punya keahlian item ini, paling cepat kosong & beban paling seimbang
+                        $chosenEmpId = $this->pickEmployee($employees, $item->id, $employeeFreeAt, $employeeWorkload, $earliest);
                         if ($chosenEmpId !== null && $employeeFreeAt[$chosenEmpId]->greaterThan($earliest)) {
                             $earliest = $employeeFreeAt[$chosenEmpId]->copy();
                         }
@@ -261,6 +260,7 @@ class SubAssyAutoBalancingService
                         }
                         if ($chosenEmpId !== null) {
                             $employeeFreeAt[$chosenEmpId] = $endTime->copy();
+                            $employeeWorkload[$chosenEmpId] = ($employeeWorkload[$chosenEmpId] ?? 0) + $durationSeconds;
                         }
                     }
 
@@ -362,7 +362,48 @@ class SubAssyAutoBalancingService
         return $cur->copy()->addSeconds($remaining);
     }
 
-    private function pickEmployee($employees, int $itemId, array $employeeFreeAt, Carbon $earliest): ?int
+    /**
+     * Hitung durasi operasi (detik) mengikuti rumus aglonema.php:
+     * - Manual: (qty * ct) + add_proses
+     * - Robot (robot_stud / robot_spot / robot_co / robot_line_10):
+     *   termasuk is_dua_jalur, ct_move, tpm_jig, idle, prep/add_proses, dresser, & tip change.
+     */
+    private function calculateOperationDurationSeconds(SubAssyOperation $op, int $qty): int
+    {
+        $ctBase = (float) ($op->cycle_time ?? 0);
+        if ($op->is_dua_jalur) {
+            $ctBase *= 2;
+        }
+        $addProses = (float) ($op->add_proses ?? 0);
+        $isRobot = str_starts_with(strtolower((string) ($op->tipe_operasi ?? '')), 'robot');
+
+        if (!$isRobot) {
+            $sec = (int) round(($qty * $ctBase) + $addProses);
+            return $sec > 0 ? $sec : max(60, (int) round($qty * 10));
+        }
+
+        // Komponen tambahan khusus Robot (sesuai aglonema.php)
+        $ctMove = (float) ($op->ct_move ?? 0);
+        $tpmJig = (float) ($op->tpm_jig ?? 0);
+        $idle = (float) ($op->idle ?? 0);
+        $prepSec = ($op->prep && $op->prep > 0) ? ((float) $op->prep * 60) : $addProses;
+
+        $maintSec = 0.0;
+        $totalPoints = $qty * max(1, (int) ($op->spot ?? 0) + (int) ($op->stud ?? 0) + (int) ($op->nut ?? 0));
+        if (!empty($op->dres) && !empty($op->proses_dresser) && $op->proses_dresser > 0) {
+            $maintSec += floor($totalPoints / (int) $op->proses_dresser) * ((float) $op->dres * 60);
+        }
+        if (!empty($op->tip) && !empty($op->proses_tip) && $op->proses_tip > 0) {
+            $maintSec += floor($totalPoints / (int) $op->proses_tip) * ((float) $op->tip * 60);
+        }
+
+        $effectiveCt = $ctBase + $ctMove + $idle;
+        $sec = (int) round(($qty * $effectiveCt) + $prepSec + ($tpmJig * 60) + $maintSec);
+
+        return $sec > 0 ? $sec : max(60, (int) round($qty * 10));
+    }
+
+    private function pickEmployee($employees, int $itemId, array $employeeFreeAt, array $employeeWorkload, Carbon $earliest): ?int
     {
         $skilled = $employees->filter(fn ($e) => $e->skills->contains('id', $itemId));
         $pool = $skilled->isNotEmpty() ? $skilled : $employees;
@@ -370,12 +411,17 @@ class SubAssyAutoBalancingService
             return null;
         }
 
+        // Auto load balancing: pilih yang paling cepat tersedia (<= earliest diutamakan) dengan beban kerja paling kecil
         $bestId = null;
-        $bestTime = null;
+        $bestScore = null;
         foreach ($pool as $emp) {
             $free = $employeeFreeAt[$emp->id] ?? $earliest;
-            if ($bestTime === null || $free->lessThan($bestTime)) {
-                $bestTime = $free;
+            $effectiveStartTs = max($free->timestamp, $earliest->timestamp);
+            $workload = (int) ($employeeWorkload[$emp->id] ?? 0);
+            $score = [$effectiveStartTs, $workload];
+
+            if ($bestScore === null || $score < $bestScore) {
+                $bestScore = $score;
                 $bestId = $emp->id;
             }
         }
