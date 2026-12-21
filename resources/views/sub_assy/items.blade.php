@@ -207,13 +207,20 @@
                             <td class="px-4 py-2.5 text-center">
                                 <div class="inline-flex items-center gap-1.5">
                                     <button type="button"
-                                            onclick='openEditModal(@json($item))'
-                                            class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-[11px]">
+                                            data-id="{{ $item->id }}"
+                                            data-nama="{{ $item->nama_item }}"
+                                            data-line="{{ $item->line_raw ?: ($item->line_number ?? '1') }}"
+                                            data-palette="{{ $item->palette ?? 0 }}"
+                                            data-tipe="{{ $item->tipe_urutan ?? 'sequential' }}"
+                                            onclick="openEditModalFromBtn(this)"
+                                            class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 font-semibold text-[11px] cursor-pointer">
                                         Edit
                                     </button>
                                     <button type="button"
-                                            onclick="deleteItem({{ $item->id }}, @json($item->nama_item))"
-                                            class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-[11px]">
+                                            data-id="{{ $item->id }}"
+                                            data-nama="{{ $item->nama_item }}"
+                                            onclick="deleteItemFromBtn(this)"
+                                            class="px-2.5 py-1 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 font-semibold text-[11px] cursor-pointer">
                                         Hapus
                                     </button>
                                 </div>
@@ -241,7 +248,7 @@
 </form>
 
 {{-- Add / Edit Modal --}}
-<div id="itemModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+<div id="itemModal" style="display: none; z-index: 9999;" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-slate-900/50 items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 id="modalTitle" class="text-sm font-extrabold text-slate-800">Tambah Item</h3>
@@ -340,29 +347,35 @@ function openAddModal() {
     document.getElementById('modalNamaItem').value = '';
     document.getElementById('modalPalette').value = 0;
     document.getElementById('modalTipeUrutan').value = 'sequential';
-    document.getElementById('itemModal').classList.remove('hidden');
+    document.getElementById('itemModal').style.display = 'flex';
 }
 
-function openEditModal(item) {
+function openEditModalFromBtn(btn) {
     document.getElementById('modalTitle').textContent = 'Edit Item Sub Assy';
-    document.getElementById('itemForm').action = "{{ url('/sub-assy/items') }}/" + item.id;
+    document.getElementById('itemForm').action = "{{ url('/sub-assy/items') }}/" + btn.dataset.id;
     document.getElementById('formMethod').value = 'PUT';
-    document.getElementById('modalNamaItem').value = item.nama_item;
-    document.getElementById('modalLineRaw').value = item.line_raw || (item.line_number ? String(item.line_number) : '1');
-    document.getElementById('modalPalette').value = item.palette || 0;
-    document.getElementById('modalTipeUrutan').value = item.tipe_urutan || 'sequential';
-    document.getElementById('itemModal').classList.remove('hidden');
+    document.getElementById('modalNamaItem').value = btn.dataset.nama || '';
+    document.getElementById('modalLineRaw').value = btn.dataset.line || '1';
+    document.getElementById('modalPalette').value = btn.dataset.palette || 0;
+    document.getElementById('modalTipeUrutan').value = btn.dataset.tipe || 'sequential';
+    document.getElementById('itemModal').style.display = 'flex';
 }
 
 function closeModal() {
-    document.getElementById('itemModal').classList.add('hidden');
+    document.getElementById('itemModal').style.display = 'none';
 }
 
-function deleteItem(id, nama) {
-    if (!confirm(`Hapus item "${nama}"?`)) return;
+function deleteItemFromBtn(btn) {
+    const id = btn.dataset.id;
+    const nama = btn.dataset.nama || '';
+    if (!confirm('Hapus item "' + nama + '"?')) return;
     const form = document.getElementById('deleteItemForm');
     form.action = "{{ url('/sub-assy/items') }}/" + id;
     form.submit();
 }
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeModal();
+});
 </script>
 @endsection
