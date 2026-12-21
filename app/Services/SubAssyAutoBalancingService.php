@@ -173,8 +173,8 @@ class SubAssyAutoBalancingService
             $employeeWorkload[$emp->id] = 0;
         }
 
-        // 6. Kelompokkan item yang punya Qty > 0 per Line
-        $itemsToSchedule = $allItems->filter(fn ($it) => isset($itemQtyMap[$it->id]) && $itemQtyMap[$it->id]['qty'] > 0);
+        // 6. Ambil SEMUA item Master per Line (termasuk yang Qty = 0 agar urutan 1..N tetap sama setiap hari seperti Excel)
+        $itemsToSchedule = $allItems->filter(fn ($it) => $this->normalizeLineKey($it->line_raw, $it->line_number) !== '');
         if ($lineRaw !== null) {
             $itemsToSchedule = $itemsToSchedule->filter(fn ($it) => $this->normalizeLineKey($it->line_raw, $it->line_number) === $lineRaw);
         }
@@ -224,10 +224,35 @@ class SubAssyAutoBalancingService
                 $isLine8Parallel = ($currLine === '8');
 
                 foreach ($sortedItems as $item) {
-                    $qty = $itemQtyMap[$item->id]['qty'];
-                    $source = $itemQtyMap[$item->id]['source'];
+                    $qty = (int) ($itemQtyMap[$item->id]['qty'] ?? 0);
+                    $source = $itemQtyMap[$item->id]['source'] ?? 'ppc';
                     $itemOps = $opsByItem[$item->id] ?? collect();
                     if ($itemOps->isEmpty()) {
+                        continue;
+                    }
+
+                    // Jika Qty = 0, tetap buat baris placeholder di urutan tetap (TPT = 0, MP = null, tanpa balok Gantt)
+                    if ($qty <= 0) {
+                        foreach ($itemOps as $op) {
+                            SubAssySchedule::create([
+                                'tanggal' => $tanggal,
+                                'shift' => $shift,
+                                'line_raw' => $currLine,
+                                'line_number' => preg_match('/(\d+)/', $currLine, $m) ? (int) $m[1] : null,
+                                'sub_assy_item_id' => $item->id,
+                                'sub_assy_operation_id' => $op->id,
+                                'sub_assy_machine_id' => $op->sub_assy_machine_id,
+                                'sub_assy_employee_id' => null,
+                                'quantity' => 0,
+                                'cycle_time' => (float) $op->cycle_time,
+                                'duration_seconds' => 0,
+                                'start_time' => $lineCursor->copy(),
+                                'end_time' => $lineCursor->copy(),
+                                'source_type' => $source,
+                                'status' => 'zero',
+                            ]);
+                            $createdCount++;
+                        }
                         continue;
                     }
 
