@@ -841,13 +841,13 @@
     },
     {
         "legacy_id": 160,
-        "nama_item": "RCS-010 (RC-1716\/7\/8 WIP)",
+        "nama_item": "RCS-010 (RC-1716\/7\/8)",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 1,
         "tipe_urutan": "sequential",
         "palette": 0,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 161,
@@ -1084,7 +1084,7 @@
         "nama_item": "XP-083 WIP",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 4,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -1311,20 +1311,20 @@
     },
     {
         "legacy_id": 212,
-        "nama_item": "RCS-016 (RC-1719\/20\/21 WIP)",
+        "nama_item": "RCS-016 (RC-1719\/20\/21)",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 2,
         "tipe_urutan": "sequential",
         "palette": 0,
-        "is_wip": true
+        "is_wip": false
     },
     {
         "legacy_id": 213,
         "nama_item": "AAS-015 WIP",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 3,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": true
@@ -1334,7 +1334,7 @@
         "nama_item": "IBS-013",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 5,
         "tipe_urutan": "sequential",
         "palette": 24,
         "is_wip": false
@@ -1344,7 +1344,7 @@
         "nama_item": "IBS-022",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 6,
         "tipe_urutan": "sequential",
         "palette": 24,
         "is_wip": false
@@ -1354,7 +1354,7 @@
         "nama_item": "NT-0404",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 9,
         "tipe_urutan": "sequential",
         "palette": 50,
         "is_wip": false
@@ -1364,7 +1364,7 @@
         "nama_item": "NT-0405",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 10,
         "tipe_urutan": "sequential",
         "palette": 50,
         "is_wip": false
@@ -1374,7 +1374,7 @@
         "nama_item": "IBS-009",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 11,
         "tipe_urutan": "sequential",
         "palette": 12,
         "is_wip": false
@@ -1384,7 +1384,7 @@
         "nama_item": "IBS-039",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 12,
         "tipe_urutan": "sequential",
         "palette": 12,
         "is_wip": false
@@ -1394,7 +1394,7 @@
         "nama_item": "SC-0766",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 13,
         "tipe_urutan": "sequential",
         "palette": 0,
         "is_wip": false
@@ -1404,7 +1404,7 @@
         "nama_item": "AA-0369",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 14,
         "tipe_urutan": "sequential",
         "palette": 100,
         "is_wip": false
@@ -1414,7 +1414,7 @@
         "nama_item": "AA-0370",
         "line_number": 5,
         "line_raw": "5",
-        "production_order": 999,
+        "production_order": 15,
         "tipe_urutan": "sequential",
         "palette": 100,
         "is_wip": false
@@ -2227,6 +2227,26 @@
         "production_order": 999,
         "tipe_urutan": "sequential",
         "palette": 100,
+        "is_wip": false
+    },
+    {
+        "legacy_id": 320,
+        "nama_item": "IBA-016",
+        "line_number": 5,
+        "line_raw": "5",
+        "production_order": 7,
+        "tipe_urutan": "sequential",
+        "palette": 0,
+        "is_wip": false
+    },
+    {
+        "legacy_id": 321,
+        "nama_item": "IBA-017",
+        "line_number": 5,
+        "line_raw": "5",
+        "production_order": 8,
+        "tipe_urutan": "sequential",
+        "palette": 0,
         "is_wip": false
     }
 ]
