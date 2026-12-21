@@ -145,17 +145,13 @@ class SubAssyItemController extends Controller
         $types = $validated['types'] ?? [];
         $palettes = $validated['palettes'] ?? [];
 
-        DB::transaction(function () use ($orders, $types, $palettes) {
+        DB::transaction(function () use ($types, $palettes) {
             foreach ($types as $id => $tipe) {
                 if (!in_array($tipe, ['sequential', 'independent'], true)) {
                     $tipe = 'sequential';
                 }
-                $ord = ($tipe === 'independent')
-                    ? 999
-                    : (isset($orders[$id]) && is_numeric($orders[$id]) ? (int) $orders[$id] : 999);
 
                 $updateData = [
-                    'production_order' => $ord,
                     'tipe_urutan' => $tipe,
                 ];
 
@@ -167,6 +163,24 @@ class SubAssyItemController extends Controller
             }
         });
 
-        return back()->with('success', 'Urutan produksi & tipe urutan berhasil disimpan.');
+        return back()->with('success', 'Tipe urutan & palette berhasil disimpan.');
+    }
+
+    public function reorder(Request $request)
+    {
+        $validated = $request->validate([
+            'ordered_ids' => 'required|array|min:1',
+            'ordered_ids.*' => 'integer|exists:sub_assy_items,id',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            foreach (array_values($validated['ordered_ids']) as $index => $id) {
+                SubAssyItem::where('id', (int) $id)->update([
+                    'production_order' => $index + 1,
+                ]);
+            }
+        });
+
+        return response()->json(['ok' => true]);
     }
 }

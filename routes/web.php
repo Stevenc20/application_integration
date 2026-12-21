@@ -169,6 +169,7 @@ Route::middleware(['auth', 'role:admin,supervisor,ppc'])->prefix('sub-assy')->na
     Route::put('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'update'])->name('items.update');
     Route::delete('/items/{item}', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'destroy'])->name('items.destroy');
     Route::post('/items/sequence', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'saveSequence'])->name('items.sequence');
+    Route::post('/items/reorder', [\App\Http\Controllers\Admin\SubAssyItemController::class, 'reorder'])->name('items.reorder');
     Route::get('/machines', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'index'])->name('machines.index');
     Route::post('/machines', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'store'])->name('machines.store');
     Route::put('/machines/{machine}', [\App\Http\Controllers\Admin\SubAssyMachineController::class, 'update'])->name('machines.update');

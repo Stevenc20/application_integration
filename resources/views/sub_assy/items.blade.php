@@ -9,7 +9,7 @@
             <span class="inline-block px-2.5 py-0.5 rounded-full bg-red-50 text-red-600 text-[10px] font-black uppercase tracking-widest">Sub Assy • Master Data</span>
             <h1 class="text-xl font-extrabold text-slate-800 mt-1">Master Data Item & Urutan Produksi (Line 1–14)</h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                Atur daftar item, <strong>Production Order</strong>, tipe urutan (<strong>Sequential / Independent</strong>), dan kapasitas <strong>Palette</strong> per Line.
+                Atur daftar item, tipe urutan (<strong>Sequential / Independent</strong>), dan kapasitas <strong>Palette</strong> per Line. Geser baris (drag &amp; drop) pada tab Line untuk mengatur urutan produksi.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
@@ -133,15 +133,24 @@
             <form method="POST" action="{{ route('sub_assy.items.sequence') }}">
                 @csrf
                 <div class="px-5 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-50/70">
-                    <div class="text-xs text-slate-600 font-semibold">
-                        Menampilkan <strong class="text-slate-900">{{ $items->count() }}</strong> item
+                    <div class="text-xs text-slate-600 font-semibold flex items-center gap-2">
+                        <span>Menampilkan <strong class="text-slate-900">{{ $items->count() }}</strong> item
                         @if ($isLineSelected)
                             di <strong class="text-indigo-600">Line {{ $selectedLine }}</strong>
                         @endif
+                        </span>
+                        @if ($isLineSelected && $items->count() > 1)
+                            <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[10px] font-bold">
+                                ↕ Drag &amp; drop baris untuk ubah urutan
+                            </span>
+                        @endif
+                        <span id="reorderToast" class="hidden px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                            ✓ Urutan tersimpan
+                        </span>
                     </div>
                     @if ($items->count() > 0)
                         <button type="submit" class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 shadow-sm">
-                            Simpan Perubahan Urutan
+                            Simpan Tipe &amp; Palette
                         </button>
                     @endif
                 </div>
@@ -150,19 +159,26 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
+                        @if ($isLineSelected)
+                            <th class="px-2 py-3 w-10 text-center"></th>
+                        @endif
                         <th class="px-4 py-3 w-14 text-center">No</th>
                         <th class="px-4 py-3 w-24">Line</th>
                         <th class="px-4 py-3">Nama Item</th>
                         <th class="px-4 py-3 w-40">Tipe Urutan</th>
-                        <th class="px-4 py-3 w-32 text-center">Urutan (Order)</th>
                         <th class="px-4 py-3 w-28 text-center">Palette</th>
                         <th class="px-4 py-3 w-32 text-center">Aksi</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100 text-xs">
+                <tbody id="subAssyItemsTbody" class="divide-y divide-slate-100 text-xs">
                     @forelse ($items as $idx => $item)
-                        <tr class="hover:bg-slate-50/80">
-                            <td class="px-4 py-2.5 text-center text-slate-400 font-semibold">{{ $idx + 1 }}</td>
+                        <tr class="hover:bg-slate-50/80" data-id="{{ $item->id }}">
+                            @if ($isLineSelected)
+                                <td class="px-2 py-2.5 text-center text-slate-400 cursor-grab active:cursor-grabbing drag-handle select-none" title="Geser untuk ubah urutan">
+                                    ⋮⋮
+                                </td>
+                            @endif
+                            <td class="px-4 py-2.5 text-center text-slate-400 font-semibold row-no-cell">{{ $idx + 1 }}</td>
                             <td class="px-4 py-2.5">
                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[11px]">
                                     Line {{ $item->line_raw ?: ($item->line_number ?? '-') }}
@@ -176,20 +192,10 @@
                             </td>
                             <td class="px-4 py-2.5">
                                 <select name="types[{{ $item->id }}]"
-                                        onchange="toggleOrderInput(this, {{ $item->id }})"
                                         class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold {{ $item->tipe_urutan === 'independent' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-blue-50 text-blue-800 border-blue-200' }}">
                                     <option value="sequential" {{ $item->tipe_urutan === 'sequential' ? 'selected' : '' }}>Sequential</option>
                                     <option value="independent" {{ $item->tipe_urutan === 'independent' ? 'selected' : '' }}>Independent</option>
                                 </select>
-                            </td>
-                            <td class="px-4 py-2.5 text-center">
-                                <input type="number"
-                                       id="order-input-{{ $item->id }}"
-                                       name="orders[{{ $item->id }}]"
-                                       value="{{ $item->production_order }}"
-                                       min="0"
-                                       {{ $item->tipe_urutan === 'independent' ? 'disabled' : '' }}
-                                       class="w-20 px-2 py-1 text-center rounded-lg border border-slate-200 text-xs font-bold disabled:bg-slate-100 disabled:text-slate-400">
                             </td>
                             <td class="px-4 py-2.5 text-center">
                                 <input type="number"
@@ -215,7 +221,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-4 py-10 text-center text-slate-400 text-xs">
+                            <td colspan="{{ $isLineSelected ? 7 : 6 }}" class="px-4 py-10 text-center text-slate-400 text-xs">
                                 Belum ada data item untuk filter ini.
                             </td>
                         </tr>
@@ -268,20 +274,13 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Tipe Urutan</label>
-                    <select name="tipe_urutan" id="modalTipeUrutan" onchange="toggleModalOrder()"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500">
-                        <option value="sequential">Sequential</option>
-                        <option value="independent">Independent</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block font-bold text-slate-700 mb-1">Urutan Produksi</label>
-                    <input type="number" name="production_order" id="modalOrder" value="1" min="0"
-                           class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:bg-slate-100">
-                </div>
+            <div>
+                <label class="block font-bold text-slate-700 mb-1">Tipe Urutan</label>
+                <select name="tipe_urutan" id="modalTipeUrutan"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    <option value="sequential">Sequential</option>
+                    <option value="independent">Independent</option>
+                </select>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
@@ -292,28 +291,47 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
-function toggleOrderInput(selectEl, id) {
-    const input = document.getElementById('order-input-' + id);
-    if (!input) return;
-    if (selectEl.value === 'independent') {
-        input.value = 999;
-        input.disabled = true;
-    } else {
-        input.disabled = false;
-    }
-}
-
-function toggleModalOrder() {
-    const tipe = document.getElementById('modalTipeUrutan').value;
-    const ord = document.getElementById('modalOrder');
-    if (tipe === 'independent') {
-        ord.value = 999;
-        ord.disabled = true;
-    } else {
-        ord.disabled = false;
-    }
-}
+@if ($isLineSelected)
+document.addEventListener('DOMContentLoaded', function () {
+    const tbody = document.getElementById('subAssyItemsTbody');
+    if (!tbody || typeof Sortable === 'undefined') return;
+    Sortable.create(tbody, {
+        handle: '.drag-handle',
+        animation: 150,
+        ghostClass: 'bg-indigo-50',
+        onEnd: async function () {
+            const rows = Array.from(tbody.querySelectorAll('tr[data-id]'));
+            const orderedIds = rows.map((tr, idx) => {
+                const noCell = tr.querySelector('.row-no-cell');
+                if (noCell) noCell.textContent = idx + 1;
+                return parseInt(tr.dataset.id, 10);
+            });
+            try {
+                const res = await fetch("{{ route('sub_assy.items.reorder') }}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ ordered_ids: orderedIds })
+                });
+                if (res.ok) {
+                    const toast = document.getElementById('reorderToast');
+                    if (toast) {
+                        toast.classList.remove('hidden');
+                        setTimeout(() => toast.classList.add('hidden'), 2000);
+                    }
+                }
+            } catch (e) {
+                console.error('Reorder failed:', e);
+            }
+        }
+    });
+});
+@endif
 
 function openAddModal() {
     document.getElementById('modalTitle').textContent = 'Tambah Item Sub Assy';
@@ -322,8 +340,6 @@ function openAddModal() {
     document.getElementById('modalNamaItem').value = '';
     document.getElementById('modalPalette').value = 0;
     document.getElementById('modalTipeUrutan').value = 'sequential';
-    document.getElementById('modalOrder').value = 1;
-    toggleModalOrder();
     document.getElementById('itemModal').classList.remove('hidden');
 }
 
@@ -335,8 +351,6 @@ function openEditModal(item) {
     document.getElementById('modalLineRaw').value = item.line_raw || (item.line_number ? String(item.line_number) : '1');
     document.getElementById('modalPalette').value = item.palette || 0;
     document.getElementById('modalTipeUrutan').value = item.tipe_urutan || 'sequential';
-    document.getElementById('modalOrder').value = item.production_order ?? 999;
-    toggleModalOrder();
     document.getElementById('itemModal').classList.remove('hidden');
 }
 
