@@ -352,7 +352,7 @@ class SubAssyController extends Controller
                     if ($importMode === 'qty_only' && ($c['s1_ppc'] + $c['s1_prod'] + $c['s2_ppc'] + $c['s2_prod']) <= 0) {
                         continue;
                     }
-                    $lineRaw = $refMap[$key]['line_raw'] ?? ($masterItemLines[$key]->line_raw ?? null);
+                    $lineRaw = ($masterItemLines[$key]->line_raw ?? null) ?: ($refMap[$key]['line_raw'] ?? null);
                     $lineNum = ($lineRaw !== null && preg_match('/(\d+)/', (string) $lineRaw, $lm)) ? (int) $lm[1] : null;
                     $qtyPlt = $refMap[$key]['qty_plt'] ?? (int) ($masterItemLines[$key]->palette ?? 0);
 
