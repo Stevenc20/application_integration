@@ -241,6 +241,29 @@
     </div>
 </div>
 
+{{-- Delete Confirmation Modal --}}
+<div id="deleteConfirmModal" style="display: none; z-index: 9999;" onclick="if(event.target === this) closeDeleteModal()" class="fixed inset-0 bg-slate-900/50 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm overflow-hidden">
+        <div class="p-5 text-center space-y-3">
+            <div class="w-12 h-12 mx-auto rounded-full bg-red-50 border border-red-200 flex items-center justify-center text-red-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-sm font-extrabold text-slate-800">Hapus Item?</h3>
+                <p class="text-xs text-slate-500 mt-1">
+                    Apakah Anda yakin ingin menghapus item <strong id="deleteItemName" class="text-slate-800"></strong>? Tindakan ini tidak dapat dibatalkan.
+                </p>
+            </div>
+            <div class="pt-2 flex justify-center gap-2 text-xs">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">Batal</button>
+                <button type="button" onclick="confirmDeleteItem()" class="px-4 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 shadow-sm">Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- Hidden Delete Form --}}
 <form id="deleteItemForm" method="POST" class="hidden">
     @csrf
@@ -365,17 +388,31 @@ function closeModal() {
     document.getElementById('itemModal').style.display = 'none';
 }
 
+let pendingDeleteId = null;
+
 function deleteItemFromBtn(btn) {
-    const id = btn.dataset.id;
-    const nama = btn.dataset.nama || '';
-    if (!confirm('Hapus item "' + nama + '"?')) return;
+    pendingDeleteId = btn.dataset.id;
+    document.getElementById('deleteItemName').textContent = btn.dataset.nama || '';
+    document.getElementById('deleteConfirmModal').style.display = 'flex';
+}
+
+function closeDeleteModal() {
+    pendingDeleteId = null;
+    document.getElementById('deleteConfirmModal').style.display = 'none';
+}
+
+function confirmDeleteItem() {
+    if (!pendingDeleteId) return;
     const form = document.getElementById('deleteItemForm');
-    form.action = "{{ url('/sub-assy/items') }}/" + id;
+    form.action = "{{ url('/sub-assy/items') }}/" + pendingDeleteId;
     form.submit();
 }
 
 document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key === 'Escape') {
+        closeModal();
+        closeDeleteModal();
+    }
 });
 </script>
 @endsection
