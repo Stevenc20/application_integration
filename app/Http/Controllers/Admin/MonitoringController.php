@@ -261,7 +261,31 @@ class MonitoringController extends Controller
 
         $excluded = ['break time', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject'];
 
-        $query = Downtime::with('jobMaster')
+        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data downtime
+        $dateSummary = Downtime::whereNotIn('jenis_downtime', $excluded)
+            ->whereNotNull('start_time')
+            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+            ->orderByDesc('dt_date')
+            ->get();
+
+        $availableMaxDate = $dateSummary->first()?->dt_date;
+        $availableMinDate = $dateSummary->last()?->dt_date;
+        $availableTotalCount = (int) $dateSummary->sum('total');
+        $recentAvailableDates = $dateSummary->take(7);
+
+        // Peta Leader yang bertugas per Line
+        $lineLeaders = [];
+        foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
+            $leaderName = $la->leaderUser?->name;
+            if (! $leaderName) continue;
+            $norm = strtoupper(trim((string) $la->line_name));
+            $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
+            $lineLeaders[$norm] = $leaderName;
+            $lineLeaders[$short] = $leaderName;
+        }
+
+        $query = Downtime::with(['jobMaster', 'hambatanJalur.leaderSigner'])
             ->whereDate('start_time', $selectedDate)
             ->whereNotIn('jenis_downtime', $excluded);
 
@@ -309,7 +333,9 @@ class MonitoringController extends Controller
 
         return view('monitoring.downtime_list', compact(
             'selectedDate', 'selectedLine', 'selectedShift',
-            'records', 'downtimeList', 'uneditedCount', 'lines'
+            'records', 'downtimeList', 'uneditedCount', 'lines',
+            'availableMinDate', 'availableMaxDate', 'availableTotalCount',
+            'recentAvailableDates', 'lineLeaders'
         ));
     }
 
