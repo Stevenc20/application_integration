@@ -41,6 +41,34 @@
                     <a href="{{ route('downtime.history') }}" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-500 hover:bg-gray-50 font-bold text-sm transition-all flex items-center justify-center">Reset</a>
                 </div>
             </form>
+
+            {{-- INFO RENTANG TANGGAL TERSEDIA + QUICK DATE CHIPS --}}
+            @if(!empty($availableMinDate) && !empty($availableMaxDate))
+                <div class="mt-4 pt-3.5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-slate-600">
+                        <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[10px] uppercase tracking-wider">Data Ready</span>
+                        <span>
+                            <strong>{{ \Carbon\Carbon::parse($availableMinDate)->format('d M Y') }}</strong>
+                            &ndash;
+                            <strong>{{ \Carbon\Carbon::parse($availableMaxDate)->format('d M Y') }}</strong>
+                            <span class="text-slate-400">({{ number_format($availableTotalCount ?? 0, 0, ',', '.') }} kejadian)</span>
+                        </span>
+                    </div>
+                    @if(isset($recentAvailableDates) && $recentAvailableDates->isNotEmpty())
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase mr-1">Terbaru:</span>
+                            @foreach($recentAvailableDates as $rd)
+                                @php $isCurrDate = ($date === $rd->dt_date); @endphp
+                                <a href="{{ route('downtime.history', ['date' => $rd->dt_date, 'search' => $search]) }}"
+                                   class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition {{ $isCurrDate ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
+                                    {{ \Carbon\Carbon::parse($rd->dt_date)->format('d M') }}
+                                    <span class="opacity-75">({{ $rd->total }})</span>
+                                </a>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 
@@ -54,7 +82,8 @@
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Jenis</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Problem / Penyebab</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Tindakan (Action)</th>
-                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">PIC</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Foto</th>
+                        <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">PIC &amp; Leader</th>
                         <th class="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Waktu & Durasi</th>
                     </tr>
                 </thead>
@@ -107,12 +136,46 @@
                             <td class="px-6 py-4">
                                 <p class="text-xs text-slate-600 line-clamp-2 max-w-xs">{{ $dt->action ?? '-' }}</p>
                             </td>
-                            <td class="px-6 py-4">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500 border border-slate-200">
-                                        {{ substr($dt->pic ?? '?', 0, 1) }}
+                            <td class="px-6 py-4 text-center">
+                                @php
+                                    $partUrl = $dt->image_url_part;
+                                    $toolingUrl = $dt->image_url_tooling;
+                                @endphp
+                                @if($partUrl || $toolingUrl)
+                                    <div class="inline-flex items-center justify-center gap-1.5">
+                                        @if($partUrl)
+                                            <button type="button" onclick="openPhotoPreview('{{ $partUrl }}', 'Foto Part — {{ $dt->jobMaster->job_number ?? '' }}')" class="group relative block">
+                                                <img src="{{ $partUrl }}" alt="Foto Part" class="w-10 h-10 object-cover rounded-lg border border-slate-200 group-hover:scale-105 transition">
+                                            </button>
+                                        @endif
+                                        @if($toolingUrl)
+                                            <button type="button" onclick="openPhotoPreview('{{ $toolingUrl }}', 'Foto Tooling — {{ $dt->jobMaster->job_number ?? '' }}')" class="group relative block">
+                                                <img src="{{ $toolingUrl }}" alt="Foto Tooling" class="w-10 h-10 object-cover rounded-lg border border-slate-200 group-hover:scale-105 transition">
+                                            </button>
+                                        @endif
                                     </div>
-                                    <span class="text-xs font-medium text-slate-700">{{ $dt->pic ?? '-' }}</span>
+                                @else
+                                    <span class="text-[11px] text-slate-300">-</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                @php
+                                    $lineRawUpper = strtoupper(trim((string) ($dt->jobMaster->line ?? '')));
+                                    $lineShort = preg_replace('/^(PRESS|LINE)\s+/', '', $lineRawUpper);
+                                    $leaderName = $dt->hambatanJalur?->leaderSigner?->name
+                                        ?? ($lineLeaders[$lineRawUpper] ?? ($lineLeaders[$lineShort] ?? null));
+                                @endphp
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center text-[10px] font-bold text-slate-500 border border-slate-200 shrink-0">
+                                            {{ substr($dt->pic ?? '?', 0, 1) }}
+                                        </div>
+                                        <span class="text-xs font-medium text-slate-700">{{ $dt->pic ?? '-' }}</span>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 flex items-center gap-1">
+                                        <span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">Leader</span>
+                                        <span class="font-semibold text-slate-700">{{ $leaderName ?? '-' }}</span>
+                                    </div>
                                 </div>
                             </td>
                             <td class="px-6 py-4 text-center">
@@ -124,7 +187,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-6 py-12 text-center">
+                            <td colspan="7" class="px-6 py-12 text-center">
                                 <div class="flex flex-col items-center justify-center">
                                     <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -149,4 +212,32 @@
         @endif
     </div>
 </div>
+
+{{-- PHOTO PREVIEW MODAL --}}
+<div id="photoPreviewModal" style="display: none; z-index: 9999;" onclick="if(event.target === this) closePhotoPreview()" class="fixed inset-0 bg-slate-900/75 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden">
+        <div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h3 id="photoPreviewTitle" class="text-sm font-bold text-slate-800">Foto Downtime</h3>
+            <button type="button" onclick="closePhotoPreview()" class="text-slate-400 hover:text-slate-700 text-xl leading-none font-bold">&times;</button>
+        </div>
+        <div class="p-4 bg-slate-50 flex items-center justify-center">
+            <img id="photoPreviewImg" src="" alt="Preview" class="max-h-[75vh] w-auto rounded-xl object-contain">
+        </div>
+    </div>
+</div>
+
+<script>
+function openPhotoPreview(url, title) {
+    document.getElementById('photoPreviewImg').src = url;
+    document.getElementById('photoPreviewTitle').textContent = title || 'Foto Downtime';
+    document.getElementById('photoPreviewModal').style.display = 'flex';
+}
+function closePhotoPreview() {
+    document.getElementById('photoPreviewModal').style.display = 'none';
+    document.getElementById('photoPreviewImg').src = '';
+}
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closePhotoPreview();
+});
+</script>
 @endsection
