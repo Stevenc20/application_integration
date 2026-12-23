@@ -224,32 +224,46 @@ class MonitoringController extends Controller
 
         $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
 
-        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
-        $summaryQuery = Downtime::whereNotNull('start_time');
-        if ($type === 'downtime') {
-            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
-        } elseif ($type === 'break') {
-            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
-        }
-        $dateSummary = $summaryQuery
-            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
-            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
-            ->orderByDesc('dt_date')
-            ->get();
+        // Ringkasan rentang tanggal & 7 tanggal terbaru (di-cache 5 menit agar ringan)
+        $summaryData = \Illuminate\Support\Facades\Cache::remember("monitoring_history_dates_{$type}", 300, function () use ($type) {
+            $summaryQuery = Downtime::whereNotNull('start_time');
+            if ($type === 'downtime') {
+                $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+            } elseif ($type === 'break') {
+                $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+            }
+            $dateSummary = $summaryQuery
+                ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+                ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+                ->orderByDesc('dt_date')
+                ->get();
 
-        $availableMaxDate = $dateSummary->first()?->dt_date;
-        $availableMinDate = $dateSummary->last()?->dt_date;
-        $availableTotalCount = (int) $dateSummary->sum('total');
-        $recentAvailableDates = $dateSummary->take(7);
+            return [
+                'max' => $dateSummary->first()?->dt_date,
+                'min' => $dateSummary->last()?->dt_date,
+                'total' => (int) $dateSummary->sum('total'),
+                'recent' => $dateSummary->take(7)->values(),
+            ];
+        });
 
+        $availableMaxDate = $summaryData['max'];
+        $availableMinDate = $summaryData['min'];
+        $availableTotalCount = $summaryData['total'];
+        $recentAvailableDates = $summaryData['recent'];
+
+        // Peta Leader yang bertugas per Line + Shift (Pagi=1, Malam=2) agar tidak tertimpa antar shift
         $lineLeaders = [];
         foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
             $leaderName = $la->leaderUser?->name;
             if (! $leaderName) continue;
             $norm = strtoupper(trim((string) $la->line_name));
             $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
-            $lineLeaders[$norm] = $leaderName;
-            $lineLeaders[$short] = $leaderName;
+            $shiftRaw = strtolower(trim((string) ($la->shift_name ?? '')));
+            $shiftKey = (str_contains($shiftRaw, 'malam') || str_contains($shiftRaw, '2')) ? '2' : '1';
+            $lineLeaders[$norm . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$short . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$norm] = $lineLeaders[$norm] ?? $leaderName;
+            $lineLeaders[$short] = $lineLeaders[$short] ?? $leaderName;
         }
 
         $downtimeList = $records->map(function($d) {
@@ -291,28 +305,41 @@ class MonitoringController extends Controller
 
         $excluded = ['break time', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject'];
 
-        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data downtime
-        $dateSummary = Downtime::whereNotIn('jenis_downtime', $excluded)
-            ->whereNotNull('start_time')
-            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
-            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
-            ->orderByDesc('dt_date')
-            ->get();
+        // Ringkasan rentang tanggal & 7 tanggal terbaru (di-cache 5 menit agar ringan)
+        $summaryData = \Illuminate\Support\Facades\Cache::remember('monitoring_downtime_list_dates', 300, function () use ($excluded) {
+            $dateSummary = Downtime::whereNotIn('jenis_downtime', $excluded)
+                ->whereNotNull('start_time')
+                ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+                ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+                ->orderByDesc('dt_date')
+                ->get();
 
-        $availableMaxDate = $dateSummary->first()?->dt_date;
-        $availableMinDate = $dateSummary->last()?->dt_date;
-        $availableTotalCount = (int) $dateSummary->sum('total');
-        $recentAvailableDates = $dateSummary->take(7);
+            return [
+                'max' => $dateSummary->first()?->dt_date,
+                'min' => $dateSummary->last()?->dt_date,
+                'total' => (int) $dateSummary->sum('total'),
+                'recent' => $dateSummary->take(7)->values(),
+            ];
+        });
 
-        // Peta Leader yang bertugas per Line
+        $availableMaxDate = $summaryData['max'];
+        $availableMinDate = $summaryData['min'];
+        $availableTotalCount = $summaryData['total'];
+        $recentAvailableDates = $summaryData['recent'];
+
+        // Peta Leader yang bertugas per Line + Shift (Pagi=1, Malam=2)
         $lineLeaders = [];
         foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
             $leaderName = $la->leaderUser?->name;
             if (! $leaderName) continue;
             $norm = strtoupper(trim((string) $la->line_name));
             $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
-            $lineLeaders[$norm] = $leaderName;
-            $lineLeaders[$short] = $leaderName;
+            $shiftRaw = strtolower(trim((string) ($la->shift_name ?? '')));
+            $shiftKey = (str_contains($shiftRaw, 'malam') || str_contains($shiftRaw, '2')) ? '2' : '1';
+            $lineLeaders[$norm . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$short . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$norm] = $lineLeaders[$norm] ?? $leaderName;
+            $lineLeaders[$short] = $lineLeaders[$short] ?? $leaderName;
         }
 
         $query = Downtime::with(['jobMaster', 'hambatanJalur.leaderSigner'])
@@ -337,32 +364,46 @@ class MonitoringController extends Controller
 
         $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
 
-        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
-        $summaryQuery = Downtime::whereNotNull('start_time');
-        if ($type === 'downtime') {
-            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
-        } elseif ($type === 'break') {
-            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
-        }
-        $dateSummary = $summaryQuery
-            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
-            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
-            ->orderByDesc('dt_date')
-            ->get();
+        // Ringkasan rentang tanggal & 7 tanggal terbaru (di-cache 5 menit agar ringan)
+        $summaryData = \Illuminate\Support\Facades\Cache::remember("monitoring_history_dates_{$type}", 300, function () use ($type) {
+            $summaryQuery = Downtime::whereNotNull('start_time');
+            if ($type === 'downtime') {
+                $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+            } elseif ($type === 'break') {
+                $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+            }
+            $dateSummary = $summaryQuery
+                ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+                ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+                ->orderByDesc('dt_date')
+                ->get();
 
-        $availableMaxDate = $dateSummary->first()?->dt_date;
-        $availableMinDate = $dateSummary->last()?->dt_date;
-        $availableTotalCount = (int) $dateSummary->sum('total');
-        $recentAvailableDates = $dateSummary->take(7);
+            return [
+                'max' => $dateSummary->first()?->dt_date,
+                'min' => $dateSummary->last()?->dt_date,
+                'total' => (int) $dateSummary->sum('total'),
+                'recent' => $dateSummary->take(7)->values(),
+            ];
+        });
 
+        $availableMaxDate = $summaryData['max'];
+        $availableMinDate = $summaryData['min'];
+        $availableTotalCount = $summaryData['total'];
+        $recentAvailableDates = $summaryData['recent'];
+
+        // Peta Leader yang bertugas per Line + Shift (Pagi=1, Malam=2) agar tidak tertimpa antar shift
         $lineLeaders = [];
         foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
             $leaderName = $la->leaderUser?->name;
             if (! $leaderName) continue;
             $norm = strtoupper(trim((string) $la->line_name));
             $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
-            $lineLeaders[$norm] = $leaderName;
-            $lineLeaders[$short] = $leaderName;
+            $shiftRaw = strtolower(trim((string) ($la->shift_name ?? '')));
+            $shiftKey = (str_contains($shiftRaw, 'malam') || str_contains($shiftRaw, '2')) ? '2' : '1';
+            $lineLeaders[$norm . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$short . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$norm] = $lineLeaders[$norm] ?? $leaderName;
+            $lineLeaders[$short] = $lineLeaders[$short] ?? $leaderName;
         }
 
         $downtimeList = $records->map(function($d) {
@@ -425,32 +466,46 @@ class MonitoringController extends Controller
 
         $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
 
-        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
-        $summaryQuery = Downtime::whereNotNull('start_time');
-        if ($type === 'downtime') {
-            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
-        } elseif ($type === 'break') {
-            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
-        }
-        $dateSummary = $summaryQuery
-            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
-            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
-            ->orderByDesc('dt_date')
-            ->get();
+        // Ringkasan rentang tanggal & 7 tanggal terbaru (di-cache 5 menit agar ringan)
+        $summaryData = \Illuminate\Support\Facades\Cache::remember("monitoring_history_dates_{$type}", 300, function () use ($type) {
+            $summaryQuery = Downtime::whereNotNull('start_time');
+            if ($type === 'downtime') {
+                $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+            } elseif ($type === 'break') {
+                $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+            }
+            $dateSummary = $summaryQuery
+                ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+                ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+                ->orderByDesc('dt_date')
+                ->get();
 
-        $availableMaxDate = $dateSummary->first()?->dt_date;
-        $availableMinDate = $dateSummary->last()?->dt_date;
-        $availableTotalCount = (int) $dateSummary->sum('total');
-        $recentAvailableDates = $dateSummary->take(7);
+            return [
+                'max' => $dateSummary->first()?->dt_date,
+                'min' => $dateSummary->last()?->dt_date,
+                'total' => (int) $dateSummary->sum('total'),
+                'recent' => $dateSummary->take(7)->values(),
+            ];
+        });
 
+        $availableMaxDate = $summaryData['max'];
+        $availableMinDate = $summaryData['min'];
+        $availableTotalCount = $summaryData['total'];
+        $recentAvailableDates = $summaryData['recent'];
+
+        // Peta Leader yang bertugas per Line + Shift (Pagi=1, Malam=2) agar tidak tertimpa antar shift
         $lineLeaders = [];
         foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
             $leaderName = $la->leaderUser?->name;
             if (! $leaderName) continue;
             $norm = strtoupper(trim((string) $la->line_name));
             $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
-            $lineLeaders[$norm] = $leaderName;
-            $lineLeaders[$short] = $leaderName;
+            $shiftRaw = strtolower(trim((string) ($la->shift_name ?? '')));
+            $shiftKey = (str_contains($shiftRaw, 'malam') || str_contains($shiftRaw, '2')) ? '2' : '1';
+            $lineLeaders[$norm . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$short . '|' . $shiftKey] = $leaderName;
+            $lineLeaders[$norm] = $lineLeaders[$norm] ?? $leaderName;
+            $lineLeaders[$short] = $lineLeaders[$short] ?? $leaderName;
         }
 
         $downtimeList = $records->map(function($d) {

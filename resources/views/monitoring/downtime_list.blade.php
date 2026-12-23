@@ -36,12 +36,12 @@
     <form method="GET" class="flex flex-wrap items-end gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
         <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Tanggal</label>
-            <input type="date" name="date" value="{{ $selectedDate }}"
+            <input type="date" name="date" value="{{ $selectedDate }}" onchange="this.form.submit()"
                    class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500">
         </div>
         <div>
             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Line</label>
-            <select name="line"
+            <select name="line" onchange="this.form.submit()"
                     class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-red-500 focus:border-red-500">
                 <option value="">Semua Line</option>
                 @foreach($lines as $l)
@@ -154,12 +154,12 @@
                                 <div class="inline-flex items-center justify-center gap-1.5">
                                     @if($partUrl)
                                         <button type="button" onclick="openDtPhotoModal('{{ $partUrl }}', 'Foto Part — {{ $dt->jobMaster?->job_number ?? '' }}')" class="block">
-                                            <img src="{{ $partUrl }}" alt="Foto Part" class="w-9 h-9 object-cover rounded-lg border border-gray-200 hover:scale-105 transition">
+                                            <img src="{{ $partUrl }}" loading="lazy" alt="Foto Part" class="w-9 h-9 object-cover rounded-lg border border-gray-200 hover:scale-105 transition">
                                         </button>
                                     @endif
                                     @if($toolingUrl)
                                         <button type="button" onclick="openDtPhotoModal('{{ $toolingUrl }}', 'Foto Tooling — {{ $dt->jobMaster?->job_number ?? '' }}')" class="block">
-                                            <img src="{{ $toolingUrl }}" alt="Foto Tooling" class="w-9 h-9 object-cover rounded-lg border border-gray-200 hover:scale-105 transition">
+                                            <img src="{{ $toolingUrl }}" loading="lazy" alt="Foto Tooling" class="w-9 h-9 object-cover rounded-lg border border-gray-200 hover:scale-105 transition">
                                         </button>
                                     @endif
                                 </div>
@@ -171,8 +171,13 @@
                             @php
                                 $lineRawUpper = strtoupper(trim((string) ($dt->jobMaster?->line ?? '')));
                                 $lineShort = preg_replace('/^(PRESS|LINE)\s+/', '', $lineRawUpper);
+                                $dtTimeStr = $start ? $start->format('H:i:s') : '08:00:00';
+                                $dtShiftKey = ($dtTimeStr >= '07:30:00' && $dtTimeStr < '21:00:00') ? '1' : '2';
                                 $leaderName = $dt->hambatanJalur?->leaderSigner?->name
-                                    ?? ($lineLeaders[$lineRawUpper] ?? ($lineLeaders[$lineShort] ?? null));
+                                    ?? ($lineLeaders[$lineRawUpper . '|' . $dtShiftKey]
+                                    ?? ($lineLeaders[$lineShort . '|' . $dtShiftKey]
+                                    ?? ($lineLeaders[$lineRawUpper]
+                                    ?? ($lineLeaders[$lineShort] ?? null))));
                             @endphp
                             <div class="font-medium text-gray-700">{{ $dt->pic ?? '-' }}</div>
                             <div class="text-[10px] text-gray-500 mt-0.5">
