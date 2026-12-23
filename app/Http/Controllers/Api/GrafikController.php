@@ -335,22 +335,65 @@ class GrafikController extends Controller
         $startDate = Carbon::parse($month . '-01')->startOfMonth();
         $endDate = (clone $startDate)->endOfMonth();
 
-        $machines = MachineLog::whereBetween('downtime_start', [$startDate, $endDate])
-            ->selectRaw("
-                machine_id,
-                COALESCE(SUM(TIMESTAMPDIFF(SECOND, downtime_start, COALESCE(downtime_end, NOW()))), 0) as total_seconds,
-                COUNT(*) as count
-            ")
-            ->groupBy('machine_id')
-            ->orderByDesc('total_seconds')
-            ->limit($limit)
-            ->get()
-            ->load('machine');
+        $excludedTypes = [
+            'break time',
+            'break_time',
+            'break',
+            'istirahat',
+            'dandori',
+            'idle',
+            'idle time',
+            'qcheck',
+            'q check',
+            'quality',
+            'try out',
+            'tryout',
+            'repair',
+            'reject',
+        ];
 
-        $labels = $machines->map(fn($r) => $r->machine?->name ?? 'Unknown #' . $r->machine_id);
-        $data = $machines->map(fn($r) => round($r->total_seconds / 60, 1));
-        $counts = $machines->pluck('count');
-        $lines = $machines->map(fn($r) => $r->machine?->line ?? '-');
+        $records = Downtime::with(['jobMaster', 'hambatanJalur'])
+            ->whereNotNull('start_time')
+            ->whereBetween('start_time', [$startDate, $endDate])
+            ->where(function ($q) use ($excludedTypes) {
+                $q->whereNull('jenis_downtime')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(jenis_downtime))'), $excludedTypes);
+            })
+            ->get();
+
+        $grouped = [];
+        foreach ($records as $dt) {
+            $lineName = trim((string) ($dt->jobMaster?->line ?? $dt->hambatanJalur?->line_name ?? '-'));
+            $machineName = trim((string) ($dt->hambatanJalur?->mesin ?? ''));
+            if ($machineName === '' || $machineName === '-') {
+                $machineName = $lineName !== '' && $lineName !== '-' ? $lineName : 'Unknown';
+            }
+
+            $durSec = (int) ($dt->duration_seconds ?? 0);
+            if ($durSec <= 0 && $dt->start_time) {
+                $end = $dt->finish_time ? Carbon::parse($dt->finish_time) : Carbon::now();
+                $durSec = (int) abs($end->diffInSeconds(Carbon::parse($dt->start_time)));
+            }
+
+            if (!isset($grouped[$machineName])) {
+                $grouped[$machineName] = [
+                    'label' => $machineName,
+                    'line' => $lineName !== '' ? $lineName : '-',
+                    'total_seconds' => 0,
+                    'count' => 0,
+                ];
+            }
+            $grouped[$machineName]['total_seconds'] += $durSec;
+            $grouped[$machineName]['count'] += 1;
+        }
+
+        usort($grouped, fn ($a, $b) => $b['total_seconds'] <=> $a['total_seconds']);
+        $top = array_slice($grouped, 0, $limit);
+
+        $labels = array_column($top, 'label');
+        $data = array_map(fn ($r) => round($r['total_seconds'] / 60, 1), $top);
+        $counts = array_column($top, 'count');
+        $lines = array_column($top, 'line');
 
         return response()->json([
             'labels' => $labels,
