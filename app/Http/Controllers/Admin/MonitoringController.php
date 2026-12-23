@@ -222,7 +222,35 @@ class MonitoringController extends Controller
             });
         }
 
-        $records = $query->orderBy('start_time', 'desc')->paginate(50);
+        $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
+
+        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
+        $summaryQuery = Downtime::whereNotNull('start_time');
+        if ($type === 'downtime') {
+            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+        } elseif ($type === 'break') {
+            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+        }
+        $dateSummary = $summaryQuery
+            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+            ->orderByDesc('dt_date')
+            ->get();
+
+        $availableMaxDate = $dateSummary->first()?->dt_date;
+        $availableMinDate = $dateSummary->last()?->dt_date;
+        $availableTotalCount = (int) $dateSummary->sum('total');
+        $recentAvailableDates = $dateSummary->take(7);
+
+        $lineLeaders = [];
+        foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
+            $leaderName = $la->leaderUser?->name;
+            if (! $leaderName) continue;
+            $norm = strtoupper(trim((string) $la->line_name));
+            $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
+            $lineLeaders[$norm] = $leaderName;
+            $lineLeaders[$short] = $leaderName;
+        }
 
         $downtimeList = $records->map(function($d) {
             return [
@@ -249,7 +277,9 @@ class MonitoringController extends Controller
 
         return view('monitoring.history', compact(
             'type', 'selectedDate', 'selectedLine', 'selectedShift',
-            'records', 'downtimeList', 'uneditedCount', 'lines'
+            'records', 'downtimeList', 'uneditedCount', 'lines',
+            'availableMinDate', 'availableMaxDate', 'availableTotalCount',
+            'recentAvailableDates', 'lineLeaders'
         ));
     }
 
@@ -305,7 +335,35 @@ class MonitoringController extends Controller
             });
         }
 
-        $records = $query->orderBy('start_time', 'desc')->paginate(50);
+        $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
+
+        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
+        $summaryQuery = Downtime::whereNotNull('start_time');
+        if ($type === 'downtime') {
+            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+        } elseif ($type === 'break') {
+            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+        }
+        $dateSummary = $summaryQuery
+            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+            ->orderByDesc('dt_date')
+            ->get();
+
+        $availableMaxDate = $dateSummary->first()?->dt_date;
+        $availableMinDate = $dateSummary->last()?->dt_date;
+        $availableTotalCount = (int) $dateSummary->sum('total');
+        $recentAvailableDates = $dateSummary->take(7);
+
+        $lineLeaders = [];
+        foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
+            $leaderName = $la->leaderUser?->name;
+            if (! $leaderName) continue;
+            $norm = strtoupper(trim((string) $la->line_name));
+            $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
+            $lineLeaders[$norm] = $leaderName;
+            $lineLeaders[$short] = $leaderName;
+        }
 
         $downtimeList = $records->map(function($d) {
             return [
@@ -365,7 +423,35 @@ class MonitoringController extends Controller
             });
         }
 
-        $records = $query->orderBy('start_time', 'desc')->paginate(50);
+        $records = $query->with(['hambatanJalur.leaderSigner'])->orderBy('start_time', 'desc')->paginate(50);
+
+        // Ringkasan rentang tanggal & 7 tanggal terbaru yang punya data
+        $summaryQuery = Downtime::whereNotNull('start_time');
+        if ($type === 'downtime') {
+            $summaryQuery->whereNotIn('jenis_downtime', ['break time', 'break', 'dandori', 'idle', 'idle time', 'qcheck', 'q check', 'quality', 'try out', 'tryout', 'repair', 'reject']);
+        } elseif ($type === 'break') {
+            $summaryQuery->whereIn('jenis_downtime', ['break time', 'break']);
+        }
+        $dateSummary = $summaryQuery
+            ->selectRaw('DATE(start_time) as dt_date, COUNT(*) as total')
+            ->groupBy(\Illuminate\Support\Facades\DB::raw('DATE(start_time)'))
+            ->orderByDesc('dt_date')
+            ->get();
+
+        $availableMaxDate = $dateSummary->first()?->dt_date;
+        $availableMinDate = $dateSummary->last()?->dt_date;
+        $availableTotalCount = (int) $dateSummary->sum('total');
+        $recentAvailableDates = $dateSummary->take(7);
+
+        $lineLeaders = [];
+        foreach (\App\Models\LineAssignment::with('leaderUser')->get() as $la) {
+            $leaderName = $la->leaderUser?->name;
+            if (! $leaderName) continue;
+            $norm = strtoupper(trim((string) $la->line_name));
+            $short = preg_replace('/^(PRESS|LINE)\s+/', '', $norm);
+            $lineLeaders[$norm] = $leaderName;
+            $lineLeaders[$short] = $leaderName;
+        }
 
         $downtimeList = $records->map(function($d) {
             return [
