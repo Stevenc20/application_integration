@@ -94,9 +94,35 @@ class GrafikController extends Controller
         $startDate = Carbon::parse($month . '-01')->startOfMonth();
         $endDate = (clone $startDate)->endOfMonth();
 
+        $excludedTypes = [
+            'break time',
+            'break_time',
+            'break',
+            'istirahat',
+            'dandori',
+            'idle',
+            'idle time',
+            'qcheck',
+            'q check',
+            'quality',
+            'try out',
+            'tryout',
+            'repair',
+            'reject',
+        ];
+
         $items = Downtime::whereNotNull('problem')
+            ->whereRaw("TRIM(problem) != ''")
+            ->whereRaw("TRIM(problem) != '-'")
             ->whereNotNull('start_time')
             ->whereBetween('start_time', [$startDate, $endDate])
+            ->where(function ($q) use ($excludedTypes) {
+                $q->whereNull('jenis_downtime')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(jenis_downtime))'), $excludedTypes);
+            })
+            ->whereRaw("LOWER(problem) NOT LIKE '%istirahat%'")
+            ->whereRaw("LOWER(problem) NOT LIKE '%break time%'")
+            ->whereRaw("LOWER(problem) NOT LIKE '%breaktime%'")
             ->selectRaw("
                 problem,
                 COALESCE(SUM(duration_seconds), 0) as total_seconds,
