@@ -102,10 +102,10 @@
             <button type="button" onclick="closeAiCmModal()" class="text-gray-400 hover:text-gray-700 text-xl leading-none font-bold">&times;</button>
         </div>
         <div class="p-5 max-h-[70vh] overflow-y-auto">
-            <div id="aiCmBody" class="text-xs text-gray-700 whitespace-pre-line leading-relaxed"></div>
+            <div id="aiCmBody" class="space-y-3 text-xs text-gray-700 leading-relaxed"></div>
         </div>
         <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 flex justify-end gap-2 text-xs">
-            <button type="button" onclick="copyAiCm()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">Copy Teks</button>
+            <button type="button" id="aiCmCopyBtn" onclick="copyAiCm()" class="px-3.5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">Copy Teks</button>
             <button type="button" onclick="closeAiCmModal()" class="px-3.5 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold">Tutup</button>
         </div>
     </div>
@@ -246,13 +246,53 @@ function renderRecurringTable() {
     }).join('');
 }
 
+function formatAiCountermeasureHtml(rawText) {
+    const esc = (s) => String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+
+    const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const sections = [];
+    let current = null;
+
+    lines.forEach(line => {
+        if (/^\d+\.\s+/.test(line)) {
+            if (current) sections.push(current);
+            current = { title: line, bullets: [] };
+        } else {
+            if (!current) current = { title: 'Rekomendasi', bullets: [] };
+            current.bullets.push(line.replace(/^[-•*]\s*/, ''));
+        }
+    });
+    if (current) sections.push(current);
+
+    const styles = [
+        { bg: 'bg-indigo-50/70', border: 'border-indigo-200', title: 'text-indigo-800' },
+        { bg: 'bg-amber-50/70', border: 'border-amber-200', title: 'text-amber-800' },
+        { bg: 'bg-emerald-50/70', border: 'border-emerald-200', title: 'text-emerald-800' },
+    ];
+
+    return sections.map((sec, idx) => {
+        const st = styles[idx % styles.length];
+        const itemsHtml = sec.bullets.map(b => `<li class="ml-4 list-disc">${esc(b)}</li>`).join('');
+        return `
+            <div class="rounded-xl border ${st.border} ${st.bg} p-3.5">
+                <div class="font-extrabold text-xs ${st.title} mb-1.5">${esc(sec.title)}</div>
+                <ul class="space-y-1 text-xs text-slate-700">${itemsHtml}</ul>
+            </div>`;
+    }).join('');
+}
+
 async function askAiCountermeasure(idx) {
     const item = (window._recurringData || [])[idx];
     if (!item) return;
 
+    window._lastAiCmText = '';
     document.getElementById('aiCmTitle').textContent = 'Countermeasure: ' + item.problem;
     document.getElementById('aiCmSourceBadge').textContent = 'Menganalisa...';
-    document.getElementById('aiCmBody').textContent = 'Sedang menyusun referensi countermeasure...';
+    document.getElementById('aiCmBody').innerHTML = '<div class="py-6 text-center text-gray-400">Sedang menyusun referensi countermeasure...</div>';
     document.getElementById('aiCmModal').style.display = 'flex';
 
     try {
@@ -266,10 +306,12 @@ async function askAiCountermeasure(idx) {
             body: JSON.stringify(item)
         });
         const json = await res.json();
+        const raw = json.recommendation || 'Tidak ada rekomendasi.';
+        window._lastAiCmText = raw.replace(/\*\*/g, '');
         document.getElementById('aiCmSourceBadge').textContent = json.source === 'gemini' ? 'Gemini AI Reference' : 'Smart Countermeasure Engine';
-        document.getElementById('aiCmBody').textContent = json.recommendation || 'Tidak ada rekomendasi.';
+        document.getElementById('aiCmBody').innerHTML = formatAiCountermeasureHtml(raw);
     } catch (e) {
-        document.getElementById('aiCmBody').textContent = 'Gagal memuat saran AI: ' + e.message;
+        document.getElementById('aiCmBody').innerHTML = '<div class="text-red-600">Gagal memuat saran AI: ' + e.message + '</div>';
     }
 }
 
@@ -278,8 +320,13 @@ function closeAiCmModal() {
 }
 
 function copyAiCm() {
-    const text = document.getElementById('aiCmBody').textContent || '';
+    const text = window._lastAiCmText || document.getElementById('aiCmBody').innerText || '';
     navigator.clipboard?.writeText(text);
+    const btn = document.getElementById('aiCmCopyBtn');
+    if (btn) {
+        btn.textContent = 'Tersalin ✓';
+        setTimeout(() => { btn.textContent = 'Copy Teks'; }, 1500);
+    }
 }
 
 document.addEventListener('keydown', function (e) {
