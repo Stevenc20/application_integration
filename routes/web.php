@@ -269,6 +269,7 @@ Route::middleware(['auth','role:supervisor,ppc,leader,foreman,manager,kadiv,dire
     Route::prefix('api/grafik')->name('api.grafik.')->group(function() {
         Route::get('/quality',             [\App\Http\Controllers\Api\GrafikController::class, 'quality']        )->name('quality');
         Route::get('/downtime-item',       [\App\Http\Controllers\Api\GrafikController::class, 'downtimeItem']  )->name('downtime_item');
+        Route::post('/downtime-countermeasure', [\App\Http\Controllers\Api\GrafikController::class, 'downtimeCountermeasure'])->name('downtime_countermeasure');
         Route::get('/downtime-type',       [\App\Http\Controllers\Api\GrafikController::class, 'downtimeType']  )->name('downtime_type');
         Route::get('/downtime-machine',    [\App\Http\Controllers\Api\GrafikController::class, 'downtimeMachine'])->name('downtime_machine');
     });

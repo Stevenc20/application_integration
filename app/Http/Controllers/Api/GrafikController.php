@@ -137,6 +137,129 @@ class GrafikController extends Controller
         $data = $items->map(fn($r) => round($r->total_seconds / 60, 1));
         $counts = $items->pluck('count');
 
+        // Analisa kejadian berulang per Line & per Item (Item Sama vs Item Berbeda)
+        $rawRecords = Downtime::with('jobMaster')
+            ->whereNotNull('problem')
+            ->whereRaw("TRIM(problem) != ''")
+            ->whereRaw("TRIM(problem) != '-'")
+            ->whereNotNull('start_time')
+            ->whereBetween('start_time', [$startDate, $endDate])
+            ->where(function ($q) use ($excludedTypes) {
+                $q->whereNull('jenis_downtime')
+                    ->orWhereNotIn(DB::raw('LOWER(TRIM(jenis_downtime))'), $excludedTypes);
+            })
+            ->whereRaw("LOWER(problem) NOT LIKE '%istirahat%'")
+            ->whereRaw("LOWER(problem) NOT LIKE '%break time%'")
+            ->whereRaw("LOWER(problem) NOT LIKE '%breaktime%'")
+            ->get();
+
+        $recurringMap = [];
+        $allLinesSet = [];
+        foreach ($rawRecords as $dt) {
+            $prob = trim((string) $dt->problem);
+            $key = strtoupper($prob);
+            $lineName = trim((string) ($dt->jobMaster?->line ?? 'Unknown'));
+            if ($lineName === '') $lineName = 'Unknown';
+            $allLinesSet[$lineName] = true;
+
+            $itemName = trim((string) ($dt->jobMaster?->job_number ?? '-'));
+            if ($itemName === '') $itemName = '-';
+
+            $durSec = (int) ($dt->duration_seconds ?? 0);
+            if ($durSec <= 0 && $dt->start_time && $dt->finish_time) {
+                $durSec = (int) abs(Carbon::parse($dt->finish_time)->diffInSeconds(Carbon::parse($dt->start_time)));
+            }
+
+            if (!isset($recurringMap[$key])) {
+                $recurringMap[$key] = [
+                    'problem' => $prob,
+                    'jenis_downtime' => $dt->jenis_downtime ?? '-',
+                    'total_count' => 0,
+                    'total_seconds' => 0,
+                    'lines' => [],
+                    'items' => [],
+                    'causes' => [],
+                    'actions' => [],
+                ];
+            }
+
+            $recurringMap[$key]['total_count']++;
+            $recurringMap[$key]['total_seconds'] += $durSec;
+
+            if (!isset($recurringMap[$key]['lines'][$lineName])) {
+                $recurringMap[$key]['lines'][$lineName] = ['line' => $lineName, 'count' => 0, 'seconds' => 0];
+            }
+            $recurringMap[$key]['lines'][$lineName]['count']++;
+            $recurringMap[$key]['lines'][$lineName]['seconds'] += $durSec;
+
+            if ($itemName !== '-') {
+                if (!isset($recurringMap[$key]['items'][$itemName])) {
+                    $recurringMap[$key]['items'][$itemName] = ['item' => $itemName, 'line' => $lineName, 'count' => 0, 'seconds' => 0];
+                }
+                $recurringMap[$key]['items'][$itemName]['count']++;
+                $recurringMap[$key]['items'][$itemName]['seconds'] += $durSec;
+            }
+
+            $cause = trim((string) ($dt->penyebab ?? ''));
+            if ($cause !== '' && $cause !== '-') {
+                $recurringMap[$key]['causes'][$cause] = ($recurringMap[$key]['causes'][$cause] ?? 0) + 1;
+            }
+            $act = trim((string) ($dt->action ?? ''));
+            if ($act !== '' && $act !== '-') {
+                $recurringMap[$key]['actions'][$act] = ($recurringMap[$key]['actions'][$act] ?? 0) + 1;
+            }
+        }
+
+        // Urutkan berdasarkan frekuensi kejadian terbanyak (lalu durasi)
+        usort($recurringMap, function ($a, $b) {
+            if ($b['total_count'] !== $a['total_count']) {
+                return $b['total_count'] <=> $a['total_count'];
+            }
+            return $b['total_seconds'] <=> $a['total_seconds'];
+        });
+
+        $recurring = [];
+        foreach (array_slice($recurringMap, 0, 15) as $r) {
+            $lineList = array_values($r['lines']);
+            usort($lineList, fn ($a, $b) => $b['count'] <=> $a['count']);
+            $lineList = array_map(fn ($l) => [
+                'line' => $l['line'],
+                'count' => $l['count'],
+                'minutes' => round($l['seconds'] / 60, 1),
+                'is_recurring' => $l['count'] >= 2,
+            ], $lineList);
+
+            $itemList = array_values($r['items']);
+            usort($itemList, fn ($a, $b) => $b['count'] <=> $a['count']);
+            $uniqueItemCount = count($itemList);
+            $itemPattern = $uniqueItemCount <= 1 ? 'same' : 'different';
+            $itemList = array_map(fn ($it) => [
+                'item' => $it['item'],
+                'line' => $it['line'],
+                'count' => $it['count'],
+                'minutes' => round($it['seconds'] / 60, 1),
+            ], array_slice($itemList, 0, 8));
+
+            arsort($r['causes']);
+            arsort($r['actions']);
+
+            $recurring[] = [
+                'problem' => $r['problem'],
+                'jenis_downtime' => $r['jenis_downtime'],
+                'total_count' => $r['total_count'],
+                'total_minutes' => round($r['total_seconds'] / 60, 1),
+                'lines' => $lineList,
+                'items' => $itemList,
+                'unique_item_count' => $uniqueItemCount,
+                'item_pattern' => $itemPattern,
+                'sample_causes' => array_slice(array_keys($r['causes']), 0, 3),
+                'sample_actions' => array_slice(array_keys($r['actions']), 0, 3),
+            ];
+        }
+
+        $availableLines = array_keys($allLinesSet);
+        sort($availableLines);
+
         return response()->json([
             'labels' => $labels,
             'datasets' => [
@@ -149,6 +272,123 @@ class GrafikController extends Controller
             ],
             'counts' => $counts,
             'month' => $month,
+            'recurring' => $recurring,
+            'available_lines' => $availableLines,
+        ]);
+    }
+
+    public function downtimeCountermeasure(Request $request)
+    {
+        $validated = $request->validate([
+            'problem' => 'required|string|max:255',
+            'jenis_downtime' => 'nullable|string|max:100',
+            'total_count' => 'nullable|integer',
+            'total_minutes' => 'nullable|numeric',
+            'item_pattern' => 'nullable|string',
+            'lines' => 'nullable|array',
+            'items' => 'nullable|array',
+            'sample_causes' => 'nullable|array',
+            'sample_actions' => 'nullable|array',
+        ]);
+
+        $problem = $validated['problem'];
+        $jenis = strtoupper(trim((string) ($validated['jenis_downtime'] ?? 'UMUM')));
+        $count = (int) ($validated['total_count'] ?? 1);
+        $minutes = (float) ($validated['total_minutes'] ?? 0);
+        $pattern = $validated['item_pattern'] ?? 'same';
+        $lines = $validated['lines'] ?? [];
+        $items = $validated['items'] ?? [];
+        $causes = $validated['sample_causes'] ?? [];
+        $actions = $validated['sample_actions'] ?? [];
+
+        $lineSummary = collect($lines)->map(fn ($l) => ($l['line'] ?? '-') . ' (' . ($l['count'] ?? 0) . 'x)')->implode(', ');
+        $itemSummary = collect($items)->map(fn ($i) => ($i['item'] ?? '-') . ' (' . ($i['count'] ?? 0) . 'x)')->implode(', ');
+
+        // 1. Jika GEMINI_API_KEY tersedia di .env, gunakan Gemini API
+        $geminiKey = env('GEMINI_API_KEY');
+        if (!empty($geminiKey)) {
+            try {
+                $prompt = "Anda adalah Manufacturing & Maintenance Engineer ahli di pabrik stamping/press otomotif.\n"
+                    . "Berikan referensi Countermeasure singkat, padat, dan praktis dalam Bahasa Indonesia untuk masalah downtime berikut:\n"
+                    . "- Problem: {$problem}\n"
+                    . "- Kategori: {$jenis}\n"
+                    . "- Frekuensi: {$count}x (Total {$minutes} menit)\n"
+                    . "- Line terdampak: {$lineSummary}\n"
+                    . "- Pola Item: " . ($pattern === 'same' ? 'Berulang di ITEM YANG SAMA' : 'Tersebar di ITEM BERBEDA') . " ({$itemSummary})\n"
+                    . "- Penyebab historis: " . (!empty($causes) ? implode('; ', $causes) : 'Belum tercatat') . "\n"
+                    . "- Action historis: " . (!empty($actions) ? implode('; ', $actions) : 'Belum tercatat') . "\n\n"
+                    . "Format jawaban ringkas dalam 3 bagian:\n"
+                    . "1. Analisa Akar Masalah (Root Cause)\n"
+                    . "2. Tindakan Sementara (Containment)\n"
+                    . "3. Countermeasure Permanen / Preventive";
+
+                $resp = \Illuminate\Support\Facades\Http::timeout(15)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$geminiKey}",
+                    ['contents' => [['parts' => [['text' => $prompt]]]]]
+                );
+
+                if ($resp->successful()) {
+                    $aiText = $resp->json('candidates.0.content.parts.0.text');
+                    if (!empty($aiText)) {
+                        return response()->json([
+                            'ok' => true,
+                            'source' => 'gemini',
+                            'recommendation' => trim($aiText),
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fallback ke rule-based jika API gagal/offline
+            }
+        }
+
+        // 2. Smart Manufacturing Fallback (selalu tersedia meskipun tanpa API key)
+        $patternInsight = $pattern === 'same'
+            ? "Masalah berulang {$count}x pada **ITEM YANG SAMA** ({$itemSummary}). Indikasi kuat akar masalah berasal dari **Dies / Jig / Setting khusus part tersebut**, bukan dari mesin secara umum."
+            : "Masalah berulang {$count}x pada **ITEM BERBEDA** ({$itemSummary}) di {$lineSummary}. Indikasi kuat akar masalah berasal dari **kondisi Mesin Press / Feeder / Material / SOP Line**.";
+
+        $preventiveTips = match (true) {
+            str_contains($jenis, 'DIES') => [
+                'Lakukan inspeksi & preventive maintenance Dies (clearance punch/die, guide post, spring/cushion, dan permukaan cavity).',
+                'Tambahkan cek poin khusus masalah ini ke Checksheet Pre-Run Dies sebelum naik mesin.',
+                'Evaluasi umur komponen wear-part dies dan jadwalkan penggantian berkala.',
+            ],
+            str_contains($jenis, 'MESIN') || str_contains($jenis, 'MACH') => [
+                'Lakukan pengecekan parameter mesin (tekanan angin/hidrolik, sensor, clutch/brake, dan pelumasan otomatis).',
+                'Koordinasikan dengan Plant Service untuk PM terjadwal pada Line ' . ($lineSummary ?: 'terkait') . '.',
+                'Pasang alarm/indikator dini jika parameter mesin menyimpang dari standar.',
+            ],
+            str_contains($jenis, 'MAT') => [
+                'Audit kualitas coil/blank material (ketebalan, lebar, burr, dan kerataan) bersama QC Incoming.',
+                'Verifikasi setting uncoiler/leveler/feeder agar tidak terjadi slip atau macet.',
+            ],
+            str_contains($jenis, 'LOG') => [
+                'Review jadwal supply material & kanban ke Line ' . ($lineSummary ?: 'terkait') . ' agar buffer stock aman minimal 1 jam sebelum ganti job.',
+                'Tetapkan PIC & trigger permintaan material lebih awal dari Leader.',
+            ],
+            default => [
+                'Standarisasi ulang WI (Work Instruction) & One Point Lesson (OPL) untuk operator dan leader di Line terkait.',
+                'Lakukan verifikasi setting awal (first-piece check) sebelum running massal.',
+                'Pantau tren pengulangan selama 7 hari ke depan setelah countermeasure diterapkan.',
+            ],
+        };
+
+        $histActionText = !empty($actions)
+            ? implode("\n- ", $actions)
+            : 'Belum ada catatan action historis; lakukan perbaikan langsung pada sumber masalah dan catat detailnya di History Downtime.';
+
+        $text = "1. Analisa Pola & Akar Masalah\n"
+            . "- {$patternInsight}\n"
+            . (!empty($causes) ? "- Penyebab yang pernah tercatat: " . implode('; ', $causes) . ".\n" : '')
+            . "\n2. Tindakan Sementara (Containment)\n"
+            . "- {$histActionText}\n"
+            . "\n3. Rekomendasi Countermeasure Permanen / Preventive\n"
+            . "- " . implode("\n- ", $preventiveTips);
+
+        return response()->json([
+            'ok' => true,
+            'source' => 'smart_engine',
+            'recommendation' => $text,
         ]);
     }
 
